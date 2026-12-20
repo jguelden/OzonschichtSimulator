@@ -31,6 +31,7 @@ sub,sup{line-height:0;font-size:.72em}
 /* Simulator */
 #sim{padding-top:20px}
 .simgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;margin-top:16px}
+#mix{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}#mix span{display:block;font-size:14px;font-weight:600}#mix>div>div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}#mix button{padding:0;font-size:22px;line-height:1}#mix button[aria-disabled=true]{opacity:.4;cursor:default}#mix b{font-size:20px;font-variant-numeric:tabular-nums}
 #stage{position:relative;align-self:start;border-radius:18px;overflow:hidden;background:#0b2560}
 #cv{display:block;width:100%;touch-action:manipulation;cursor:pointer}
 .panel{display:flex;flex-direction:column;gap:12px}
@@ -100,8 +101,8 @@ svg text{font-family:inherit;fill:var(--ink)}
       <div class="row"><button id="play">Pause</button><button id="reset">Neu starten</button></div>
       <div><label for="sun">Sonnenstrahlung <output id="sunO"></output></label><input type="range" id="sun" min="0" max="200" step="10" value="100"></div>
       <div><label for="speed">Zeitraffer <output id="speedO"></output></label><input type="range" id="speed" min="0.25" max="4" step="0.25" value="1"></div>
-      <strong>Stoffe einbringen</strong>
-      <div class="row"><button id="addCFC">+ FCKW (CF<sub>2</sub>Cl<sub>2</sub>)</button><button id="addCH4">+ Methan</button><button id="addNO2">+ NO<sub>2</sub></button><button id="addO2">+ O<sub>2</sub></button></div>
+      <strong>Stoffe einbringen oder entnehmen</strong>
+      <div id="mix"></div>
       <button id="ice" aria-pressed="false">Polare Eiswolken</button>
       <button id="labels" aria-pressed="true">Gleichungen im Bild</button>
       <p style="font-size:14px">UV-C violett, UV-B pink, UV-A hellblau.<br>Jeder Strahl ist ein Photon.</p>
@@ -116,7 +117,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div id="task" aria-live="polite"></div>
 </section>
 
-<section class="band">
+<section id="live" class="band">
   <div class="two">
     <div><h3>Ozon und aktives Chlor im Verlauf</h3><svg id="hist" role="img" aria-label="Verlauf der Teilchenzahlen"></svg>
       <h3 style="margin-top:20px">Ausgewähltes Teilchen</h3><div class="row view"><button data-view="2" aria-pressed="true">Strukturformel</button><button data-view="3" aria-pressed="false">3D-Modell</button></div><div id="inspect"></div></div>
@@ -197,6 +198,7 @@ svg text{font-family:inherit;fill:var(--ink)}
     <li>Zeit ist stark gerafft. Ein FCKW-Molekül braucht Jahre bis in die Stratosphäre und bleibt dort Jahrzehnte.</li>
     <li>Reaktionswahrscheinlichkeiten sind so gewählt, dass man die Zusammenhänge gut sieht. Es sind keine gemessenen Geschwindigkeiten.</li>
     <li>Radikale wie •CF<sub>2</sub>Cl und •CH<sub>3</sub> reagieren in mehreren Schritten weiter. Der Simulator kürzt das ab: Aus •CF<sub>2</sub>Cl wird nach kurzer Zeit das zweite Chlor-Atom frei, der Rest und •CH<sub>3</sub> werden ausgeblendet.</li>
+    <li>Stoffe gezielt entnehmen geht nur im Modell. In der echten Stratosphäre lassen sich FCKW oder Chlor nicht wieder einsammeln.</li>
     <li>Natürliche Abbauzyklen mit NO und OH sind nicht enthalten, ebenso Brom. Ein Brom-Atom zerstört etwa 60-mal so viel Ozon wie ein Chlor-Atom, ist aber viel seltener.</li></ul></div>
     <div><h3>Ozonschicht und Treibhauseffekt sind zwei verschiedene Probleme</h3><p style="margin:8px 0 18px">Das Ozonloch verursacht nicht die Erderwärmung. FCKW verbinden beide Themen, weil sie zugleich Ozon zerstören und starke Treibhausgase sind.</p>
     <h3>Quellen</h3><ul style="padding-left:20px"><li>WMO/UNEP: Scientific Assessment of Ozone Depletion 2022, mit „Twenty Questions and Answers“ (Ozonverlauf, Lebensdauern, ODP, GWP)</li><li>P. Newman u. a.: What would have happened to the ozone layer if CFCs had not been regulated? Atmos. Chem. Phys. 9, 2113 (2009)</li><li>M. Molina, F. S. Rowland: Nature 249, 810 (1974)</li><li>J. Farman u. a.: Nature 315, 207 (1985)</li><li>J. Anderson u. a.: J. Geophys. Res. 94, 11465 (1989), Messflüge zu ClO und Ozon von 1987</li><li>Reaktionsenthalpien: berechnet aus Standardbildungsenthalpien (NIST-JANAF und NIST WebBook). Mit „ca.“ markierte Werte sind Näherungen.</li><li>Absorptionsdaten: JPL Publication 10-6 (2011), K. Yoshino u. a. (1992) und J. Tellinghuisen (2003), abgerufen über den MPI-Mainz UV/VIS Spectral Atlas, H. Keller-Rudek u. a.: Earth Syst. Sci. Data 5, 365 (2013)</li><li>Molekülgeometrien: NIST CCCBDB, soweit dort vorhanden</li></ul></div>
@@ -295,6 +297,7 @@ function makeSim(W,H,rnd=Math.random){
  const fire=(key,x,y)=>{S.tally[key]=(S.tally[key]||0)+1;S.ev.push({key,x,y,t:S.t})};
  const del=q=>q.dead=1;
  S.count=k=>S.p.reduce((n,q)=>n+(q.k==k&&!q.dead),0);
+ S.take=(ks,n)=>{const l=S.p.filter(q=>ks.includes(q.k)&&!q.dead);let m=0;while(m<n&&l.length){del(l.splice(Math.floor(rnd()*l.length),1)[0]);m++}S.p=S.p.filter(q=>!q.dead);return m};
  S.setIce=on=>{S.ice=on;if(on)for(let i=0;i<5;i++)add('ICE',W*(i+.5)/5,S.G*(.35+.3*(i%2)),{hold:[]});else for(const q of S.p)if(q.k=='ICE'){del(q);for(const k of q.hold)add(k,q.x,q.y)}};
  const coll=(a,b)=>{ // gibt true zurück, wenn reagiert wurde
   const is=(x,y)=>a.k==x&&b.k==y||(a.k==y&&b.k==x&&([a,b]=[b,a],true));
@@ -432,23 +435,29 @@ function paint(){const{W,H,G}=S,g=c.createLinearGradient(0,0,0,H);g.addColorStop
  let n=0;for(const e of S.ev.slice(-7).reverse()){const a=1-(S.t-e.t)/1.6;c.strokeStyle=`rgba(255,208,46,${a})`;c.lineWidth=3;c.beginPath();c.arc(e.x,e.y,16+(1-a)*26,0,7);c.stroke();
   if(labels&&n++<4&&a>.2){const s=(e.s||R[e.key].s).replace(/([A-Za-z])(\d)/g,(_,x,d)=>x+'₀₁₂₃₄'[d]);c.font='600 14px system-ui';const w=c.measureText(s).width/2+8,x=Math.max(w,Math.min(W-w,e.x)),y=Math.max(30,e.y-28-(1-a)*14);c.globalAlpha=Math.min(1,a*2);c.fillStyle='#fff';c.beginPath();if(c.roundRect)c.roundRect(x-w,y-15,2*w,21,10);else c.rect(x-w,y-15,2*w,21);c.fill();c.fillStyle='#10213f';c.textAlign='center';c.fillText(s,x,y);c.globalAlpha=1}}}
 $('tally').innerHTML=Object.keys(R).filter(k=>k!='doo').map(k=>`<li><button data-k="${k}"><span>${fx(R[k].s)}</span><b id="t-${k}">0</b></button></li>`).join('');
-function ui(){$('nO3').textContent=S.count('O3');$('nUV').textContent=S.uvb.length<15?'…':fmt(S.trans()*100)+' %';$('nCl').textContent=S.count('Cl')+S.count('ClO');$('nK').textContent=S.best;
+const MIX=[{n:'O2',k:['O2'],s:8},{n:'Ozon O3',k:['O3'],s:5},{n:'FCKW CF2Cl2',k:['CFC'],s:2},{n:'Cl• und ClO•',k:['Cl','ClO'],s:2},{n:'Methan CH4',k:['CH4'],s:3},{n:'NO2',k:['NO2'],s:3}];
+$('mix').innerHTML=MIX.map((m,i)=>`<div><span>${fx(m.n)}</span><div><button data-m="${i}" data-d="-1" aria-label="${m.n} entnehmen">−</button><b id="mx${i}"></b><button data-m="${i}" data-d="1" aria-label="${m.n} einbringen">+</button></div></div>`).join('');
+const mark=()=>{lastH=S.t;hist.push([S.t,S.count('O3'),S.count('Cl')+S.count('ClO')]);if(hist.length>400)hist.shift()};
+function ui(){MIX.forEach((m,i)=>{const n=m.k.reduce((s,k)=>s+S.count(k),0),[l,r]=$('mx'+i).parentNode.querySelectorAll('button');$('mx'+i).textContent=n;l.setAttribute('aria-disabled',!n);r.setAttribute('aria-disabled',S.p.length>=230)});
+ $('nO3').textContent=S.count('O3');$('nUV').textContent=S.uvb.length<15?'…':fmt(S.trans()*100)+' %';$('nCl').textContent=S.count('Cl')+S.count('ClO');$('nK').textContent=S.best;
  for(const k in R)if($('t-'+k))$('t-'+k).textContent=S.tally[k]||0;drawHist()}
-function drawHist(){const v=$('hist'),w=v.clientWidth||500,h=220,l=34,r=92,T=60,t1=Math.max(T,S.t),t0=t1-T,top=80,X=t=>l+(t-t0)/T*(w-l-r),Y=n=>h-26-Math.min(n,top)/top*(h-44);
+function drawHist(){const v=$('hist'),w=v.clientWidth||500,h=220,l=34,r=92,T=60,t1=Math.max(T,S.t),t0=t1-T,top=Math.max(80,Math.ceil(Math.max(0,...hist.filter(d=>d[0]>=t0).map(d=>Math.max(d[1],d[2])))/40)*40),X=t=>l+(t-t0)/T*(w-l-r),Y=n=>h-26-Math.min(n,top)/top*(h-44);
  const P=i=>hist.filter(d=>d[0]>=t0).map(d=>X(d[0]).toFixed(1)+','+Y(d[i]).toFixed(1)).join(' '),z=hist[hist.length-1];let a=z?Y(z[1]):0,b=z?Y(z[2]):0;if(Math.abs(a-b)<18){if(a<=b)a=b-18;else b=a-18}
- v.setAttribute('viewBox',`0 0 ${w} ${h}`);v.innerHTML=[0,20,40,60,80].map(n=>`<line x1="${l}" x2="${w-r}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(n)+5}" text-anchor="end" font-size="13">${n}</text>`).join('')+`<text x="${l}" y="${h-4}" font-size="13">Teilchen, letzte 60 Sekunden Simulationszeit</text>`+(z?`<polyline points="${P(1)}" fill="none" stroke="var(--o3)" stroke-width="3"/><polyline points="${P(2)}" fill="none" stroke="var(--clx)" stroke-width="3"/><text x="${X(z[0])+8}" y="${a+5}" font-size="14" font-weight="700">Ozon</text><text x="${X(z[0])+8}" y="${b+5}" font-size="14" font-weight="700">Cl•, ClO•</text>`:'')}
+ v.setAttribute('viewBox',`0 0 ${w} ${h}`);v.innerHTML=[0,.25,.5,.75,1].map(f=>f*top).map(n=>`<line x1="${l}" x2="${w-r}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(n)+5}" text-anchor="end" font-size="13">${n}</text>`).join('')+`<text x="${l}" y="${h-4}" font-size="13">Teilchen, letzte 60 Sekunden Simulationszeit${run?'':' (Pause)'}</text>`+(z?`<polyline points="${P(1)}" fill="none" stroke="var(--o3)" stroke-width="3"/><polyline points="${P(2)}" fill="none" stroke="var(--clx)" stroke-width="3"/><text x="${X(z[0])+8}" y="${a+5}" font-size="14" font-weight="700">Ozon</text><text x="${X(z[0])+8}" y="${b+5}" font-size="14" font-weight="700">Cl•, ClO•</text>`:'')}
 function inspect(){const q=sel&&S.p.find(q=>q.id==sel.id),k=q?q.k:'O3';if(k=='ICE'){$('inspect').innerHTML='<p style="margin-top:10px">Eiskristall einer polaren Stratosphärenwolke. An seiner Oberfläche reagieren HCl und ClONO<sub>2</sub> miteinander.</p>';return}
  const n=q&&q.kills?` Dieses Chlor hat bisher ${q.kills} Ozon-Moleküle zerstört.`:'';$('inspect').innerHTML=`${pic(k,'-150 -80 300 160')}${geoText(k)}<p><strong>${M[k].n}, ${fx(M[k].f)}</strong>${n}${q?'':' (Beispiel, klicke im Simulator ein Teilchen an)'}</p>`}
 cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/scale,y=(e.clientY-b.top)/scale;let d=34,h=null;for(const q of S.p){const z=Math.hypot(q.x-x,q.y-y);if(z<d){d=z;h=q}}sel=h;inspect();paint()});
 // Auswahl folgt dem Chlor-Atom durch die Reaktion
 function follow(b){if(!sel||S.p.some(q=>q.id==sel.id))return;const has=k=>/Cl|CFC/.test(k);if(has(b.k)){let d=80,h=null;for(const q of S.p)if(/Cl/.test(q.k)&&q.k!='CF2Cl'&&q.age<.2){const z=Math.hypot(q.x-b.x,q.y-b.y);if(z<d){d=z;h=q}}sel=h}else sel=null;inspect()}
 let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(run&&vis){let left=dt*$('speed').value;while(left>0){const h=Math.min(.02,left),b=sel&&S.p.find(q=>q.id==sel.id),o=b&&{k:b.k,x:b.x,y:b.y};S.step(h);if(o)follow(o);left-=h}
-  paint();if(S.t-lastH>.4){lastH=S.t;hist.push([S.t,S.count('O3'),S.count('Cl')+S.count('ClO')]);if(hist.length>400)hist.shift();ui()}}
+  paint();if(S.t-lastH>.4){mark();ui()}}
  if(rxRun){rxV+=dt/3.2;if(rxV>=1){rxV=1;rxRun=false}$('rxT').value=rxV*1000;drawRx()}anim3(dt);requestAnimationFrame(frame)}
 $('exps').innerHTML=EXP.map(e=>`<button>${e.n}</button>`).join('');[...$('exps').children].forEach((b,i)=>b.onclick=()=>{run=run||!still;start(i)});
-$('play').onclick=()=>{run=!run;sync()};$('reset').onclick=()=>start(cur);
+$('play').onclick=()=>{run=!run;sync();drawHist()};$('reset').onclick=()=>start(cur);
 $('sun').oninput=()=>{S.sun=$('sun').value/100;sync();paint()};$('speed').oninput=sync;
-for(const[b,k,n]of[['addCFC','CFC',2],['addCH4','CH4',3],['addNO2','NO2',3],['addO2','O2',8]])$(b).onclick=()=>{if(S.p.length<230)for(let i=0;i<n;i++)S.add(k);paint();ui()};
+$('mix').onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-disabled')=='true')return;const m=MIX[b.dataset.m];
+ if(b.dataset.d>0)for(let i=0;i<m.s;i++)S.add(m.k[0]);else S.take(m.k,m.s);
+ if(sel&&!S.p.some(q=>q.id==sel.id)){sel=null;inspect()}mark();paint();ui()};
 $('ice').onclick=()=>{S.setIce(!S.ice);S.p=S.p.filter(q=>!q.dead);$('ice').setAttribute('aria-pressed',S.ice);paint()};
 $('labels').onclick=()=>{labels=!labels;$('labels').setAttribute('aria-pressed',labels);paint()};
 $('tally').onclick=e=>{const b=e.target.closest('button');if(b){const i=CH.findIndex(h=>h.r.includes(b.dataset.k));chapter(i,CH[i].r.indexOf(b.dataset.k));$('reaktionen').scrollIntoView()}};
@@ -542,7 +551,7 @@ $('qs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){ans[b.
 /* ---------- Start ---------- */
 start(2);chapter(0);wave();meso();mols();time();quiz();
 let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;size();drawHist();drawRx();time();drawn=new WeakSet()}});
-const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting});io.observe($('stage'));
+const seen=new Set(),io=new IntersectionObserver(es=>{for(const e of es)seen[e.isIntersecting?'add':'delete'](e.target);vis=seen.size>0});io.observe($('sim'));io.observe($('live'));
 requestAnimationFrame(t=>{last=t;frame(t);$('nojs').remove()});
 }
 </script>
