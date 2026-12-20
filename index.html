@@ -55,11 +55,18 @@ summary::before{content:"+";font-size:24px;width:24px}details[open]>summary::bef
 .facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin:8px 0}.facts b{color:var(--hot)}
 .net{border-top:2px solid var(--line);margin-top:20px;padding-top:16px}
 /* Photonen */
-#spec{width:100%;height:46px;border-radius:10px;display:block;margin-top:20px}
-.bond{display:grid;grid-template-columns:150px minmax(0,1fr) 270px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.bar{position:relative;height:26px;background:var(--track);border-radius:4px}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--sky);border-radius:4px}.bar i{background:var(--o3)}
-.bar u{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--hot)}
+.cond{margin:12px 0 0;padding-left:24px;max-width:72ch}.cond li{margin-bottom:6px}
+.specw{position:relative;margin-top:20px}#spec{width:100%;height:46px;border-radius:10px;display:block}
+.specw u,.strip u{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:var(--hot);box-shadow:0 0 0 1px var(--bg)}
+#wl{display:block;width:calc(100% + 16px);margin-inline:-8px}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;max-width:none}.key i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+#bonds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px}.bond{padding:16px 0;border-bottom:1px solid var(--line)}
+.bh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline;margin-bottom:8px}.bh strong{font-size:18px}
+#bonds .y{color:var(--hot)}#bonds .n{color:var(--soft)}#bonds .chk .y{color:var(--ok)}
+.strip{position:relative;background:var(--track)}.strip svg{display:block;width:100%;height:76px}
+.lane{position:relative;height:12px}.lane i{position:absolute;inset:0 auto 0 0;background:var(--sun)}
+.tick{position:relative;height:20px;font-size:12px;color:var(--soft)}.tick span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.chk{display:flex;flex-wrap:wrap;gap:2px 20px;margin:4px 0;font-size:15px}.bond p{font-size:15px;min-height:4.7em}
 .big{font-size:38px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 /* Moleküle */
 #mols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 24px;margin-top:24px}
@@ -74,7 +81,7 @@ summary::before{content:"+";font-size:24px;width:24px}details[open]>summary::bef
 .opts button{text-align:left;border-radius:14px;font-weight:500}.opts .r{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.opts .f{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
 .opts button:disabled{cursor:default;opacity:1}.q p{margin-top:10px}
 svg text{font-family:inherit;fill:var(--ink)}
-@media(max-width:900px){.simgrid,.two,.ozon{grid-template-columns:minmax(0,1fr)}#task{grid-template-columns:minmax(0,1fr)}#task details{grid-column:1}.bond{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:900px){.simgrid,.two,.ozon{grid-template-columns:minmax(0,1fr)}#task{grid-template-columns:minmax(0,1fr)}#task details{grid-column:1}#bonds{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.nums{grid-template-columns:1fr 1fr}nav a{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -133,13 +140,17 @@ svg text{font-family:inherit;fill:var(--ink)}
 
 <section id="photonen" class="band">
   <h2>Photonen-Labor: Welches Licht bricht welche Bindung?</h2>
-  <p class="lead">Je kürzer die Wellenlänge, desto mehr Energie trägt ein Photon. Eine Bindung bricht nur, wenn die Energie reicht <strong>und</strong> das Molekül das Licht auch absorbiert.</p>
-  <svg id="spec" role="img" aria-label="Spektrum von UV-C bis Rot"></svg>
+  <p class="lead">Damit Licht eine Bindung spaltet, müssen <strong>zwei Bedingungen gleichzeitig</strong> erfüllt sein:</p>
+  <ol class="cond"><li><strong>Die Energie reicht.</strong> Je kürzer die Wellenlänge, desto mehr Energie trägt ein Photon. Sie muss mindestens so groß sein wie die Bindungsenergie.</li><li><strong>Das Molekül absorbiert das Licht.</strong> Jeder Stoff nimmt nur bestimmte Wellenlängen auf. Ein Photon, das nicht absorbiert wird, fliegt vorbei und bewirkt nichts, egal wie viel Energie es hat.</li></ol>
+  <div class="specw"><svg id="spec" role="img" aria-label="Spektrum von UV-C bis Rot"></svg><u id="specU"></u></div>
   <label for="wl" style="position:absolute;left:-9999px">Wellenlänge in Nanometern</label>
-  <input type="range" id="wl" min="180" max="700" value="220">
-  <div class="two" style="margin:8px 0 20px"><div><div class="big" id="wlO"></div><p id="wlW"></p></div><div><div class="big" id="wlE"></div><p>Energie von einem Mol Photonen, E = N<sub>A</sub> · h · c / λ</p></div></div>
+  <input type="range" id="wl" min="185" max="700" value="300">
+  <div class="row" id="wlP"><span>Probiere:</span><button data-l="200">200 nm</button><button data-l="255">255 nm</button><button data-l="300">300 nm</button><button data-l="330">330 nm</button><button data-l="600">600 nm</button></div>
+  <div class="two" style="margin:18px 0 12px"><div><div class="big" id="wlO"></div><p id="wlW"></p></div><div><div class="big" id="wlE"></div><p>Energie von einem Mol Photonen, <span style="white-space:nowrap">E = N<sub>A</sub> · h · c / λ</span></p></div></div>
+  <p class="key"><span><i style="background:var(--o3)"></i>Licht wird absorbiert, Bindung bricht</span><span><i style="background:var(--o3);opacity:.5"></i>sehr schwache Absorption, Bindung bricht selten</span><span><i style="background:var(--line)"></i>Licht wird absorbiert, aber Energie zu klein</span><span><i style="background:var(--sun)"></i>Energie reicht</span><span><i style="background:var(--hot)"></i>deine Wellenlänge</span></p>
   <div id="bonds"></div>
-  <p style="margin-top:12px;color:var(--soft);font-size:15px">Blauer Balken: Bindungsenergie. Roter Strich: Energie deiner Photonen.</p>
+  <details style="margin-top:14px"><summary>Forscherfrage: Bei 300 nm reicht die Energie für die C–Cl-Bindung. Warum bleibt das FCKW trotzdem heil?</summary><p>Ein Molekül kann ein Photon nur aufnehmen, wenn dessen Energie zu einem erlaubten Sprung eines Elektrons in einen höheren Energiezustand passt. Bei FCKW liegt dieser Sprung deutlich höher als die Bindungsenergie, nämlich im UV-C. Dieses Licht gibt es erst oberhalb eines großen Teils der Ozonschicht. Darum steigen FCKW unzerstört bis in die Stratosphäre auf.</p></details>
+  <details><summary>Für Profis: Wie sind die Kurven gezeichnet?</summary><p>Gezeigt ist der gemessene Absorptionsquerschnitt. Die Höhe ist logarithmisch: Jede Zehntelhöhe mehr bedeutet etwa siebenmal so starke Absorption. Sonst wäre neben Ozon (255 nm) nichts anderes zu sehen. Die Grenzen zwischen „schwach“ und „stark“ sind für dieses Labor festgelegt, in der Natur ist der Übergang fließend. Wie oft eine Bindung wirklich bricht, hängt außerdem davon ab, wie viele Photonen dieser Wellenlänge vorhanden sind.</p></details>
 </section>
 
 <section id="molekuele" class="band">
@@ -188,7 +199,7 @@ svg text{font-family:inherit;fill:var(--ink)}
     <li>Radikale wie •CF<sub>2</sub>Cl und •CH<sub>3</sub> reagieren in mehreren Schritten weiter. Der Simulator kürzt das ab: Aus •CF<sub>2</sub>Cl wird nach kurzer Zeit das zweite Chlor-Atom frei, der Rest und •CH<sub>3</sub> werden ausgeblendet.</li>
     <li>Natürliche Abbauzyklen mit NO und OH sind nicht enthalten, ebenso Brom. Ein Brom-Atom zerstört etwa 60-mal so viel Ozon wie ein Chlor-Atom, ist aber viel seltener.</li></ul></div>
     <div><h3>Ozonschicht und Treibhauseffekt sind zwei verschiedene Probleme</h3><p style="margin:8px 0 18px">Das Ozonloch verursacht nicht die Erderwärmung. FCKW verbinden beide Themen, weil sie zugleich Ozon zerstören und starke Treibhausgase sind.</p>
-    <h3>Quellen</h3><ul style="padding-left:20px"><li>WMO/UNEP: Scientific Assessment of Ozone Depletion 2022, mit „Twenty Questions and Answers“ (Ozonverlauf, Lebensdauern, ODP, GWP)</li><li>P. Newman u. a.: What would have happened to the ozone layer if CFCs had not been regulated? Atmos. Chem. Phys. 9, 2113 (2009)</li><li>M. Molina, F. S. Rowland: Nature 249, 810 (1974)</li><li>J. Farman u. a.: Nature 315, 207 (1985)</li><li>J. Anderson u. a.: J. Geophys. Res. 94, 11465 (1989), Messflüge zu ClO und Ozon von 1987</li><li>Reaktionsenthalpien: berechnet aus Standardbildungsenthalpien (NIST-JANAF und NIST WebBook). Mit „ca.“ markierte Werte sind Näherungen.</li><li>Molekülgeometrien: NIST CCCBDB, soweit dort vorhanden</li></ul></div>
+    <h3>Quellen</h3><ul style="padding-left:20px"><li>WMO/UNEP: Scientific Assessment of Ozone Depletion 2022, mit „Twenty Questions and Answers“ (Ozonverlauf, Lebensdauern, ODP, GWP)</li><li>P. Newman u. a.: What would have happened to the ozone layer if CFCs had not been regulated? Atmos. Chem. Phys. 9, 2113 (2009)</li><li>M. Molina, F. S. Rowland: Nature 249, 810 (1974)</li><li>J. Farman u. a.: Nature 315, 207 (1985)</li><li>J. Anderson u. a.: J. Geophys. Res. 94, 11465 (1989), Messflüge zu ClO und Ozon von 1987</li><li>Reaktionsenthalpien: berechnet aus Standardbildungsenthalpien (NIST-JANAF und NIST WebBook). Mit „ca.“ markierte Werte sind Näherungen.</li><li>Absorptionsdaten: JPL Publication 10-6 (2011), K. Yoshino u. a. (1992) und J. Tellinghuisen (2003), abgerufen über den MPI-Mainz UV/VIS Spectral Atlas, H. Keller-Rudek u. a.: Earth Syst. Sci. Data 5, 365 (2013)</li><li>Molekülgeometrien: NIST CCCBDB, soweit dort vorhanden</li></ul></div>
   </div>
 </section>
 
@@ -339,6 +350,19 @@ const EXP=[
 ];
 function load(S,e){for(const k in e.set)for(let i=0;i<e.set[k];i++)S.add(k);S.sun=e.sun??1;if(e.ice)S.setIce(true);return S}
 function uvFactor(o){return Math.pow(o/100,-1.2)}
+/* ---------- Absorption: [Wellenlänge in nm, lg(Querschnitt in cm² je Molekül)], JPL 10-6 über den MPI-Mainz-Atlas; O2 unter 205 nm: Bandenmittel nach Yoshino 1992; Cl2 unter 260 nm: Tellinghuisen 2003, Hubinger 1995 ---------- */
+const AB={O2:[[185.2,-20.01],[186.9,-20.24],[188.8,-20.64],[191.1,-21.03],[193.5,-21.42],[195.9,-21.95],[198.5,-22.54],[201.2,-22.92],[205,-23.13],[210,-23.19],[215,-23.25],[220,-23.35],[225,-23.46],[230,-23.61],[235,-23.79],[240,-24],[241,-24.06],[242,-24.09],[243,-24.41],[244,-24.89],[245,-25.3]],
+ O3:[[186.1,-18.21],[187.8,-18.24],[189.6,-18.28],[191.4,-18.32],[193.2,-18.37],[195.1,-18.41],[197,-18.46],[199,-18.49],[201,-18.5],[203.1,-18.49],[205.1,-18.44],[207.3,-18.36],[209.4,-18.27],[211.6,-18.16],[213.9,-18.04],[216.2,-17.93],[218.6,-17.81],[221,-17.7],[223.5,-17.59],[226,-17.49],[228.6,-17.4],[231.2,-17.31],[233.9,-17.23],[236.7,-17.16],[239.5,-17.1],[242.4,-17.04],[245.4,-17],[248.5,-16.97],[251.6,-16.95],[254.8,-16.94],[258.1,-16.95],[261.4,-16.97],[264.9,-17.01],[268.5,-17.08],[272.1,-17.16],[275.9,-17.26],[279.7,-17.39],[283.7,-17.55],[287.8,-17.74],[292,-17.95],[296.3,-18.19],[299,-18.34],[300,-18.41],[302,-18.52],[304,-18.63],[306,-18.75],[308,-18.87],[310,-18.99],[312,-19.1],[314,-19.2],[316,-19.32],[318,-19.43],[320,-19.52],[322.5,-19.69],[326.5,-20],[335,-20.49],[340,-20.84],[345,-21.11],[350,-21.51],[355,-21.87],[360,-22.16],[365,-22.52],[370,-22.89],[375,-23.07],[380,-23.24],[385,-23.27],[390,-23.18],[395,-23.02],[400,-22.94],[410,-22.59],[420,-22.41],[430,-22.16],[440,-21.86],[450,-21.73],[460,-21.44],[470,-21.39],[480,-21.12],[490,-21.09],[500,-20.92],[510,-20.8],[520,-20.74],[530,-20.57],[540,-20.53],[550,-20.47],[560,-20.4],[570,-20.33],[580,-20.33],[590,-20.35],[600,-20.29],[610,-20.32],[620,-20.39],[630,-20.45],[640,-20.53],[650,-20.6],[660,-20.68],[670,-20.77],[680,-20.86],[690,-20.95],[700,-21.06]],
+ CFC:[[184,-17.87],[188,-18.08],[192,-18.34],[196,-18.68],[200,-19.06],[204,-19.47],[208,-19.9],[212,-20.34],[216,-20.79],[220,-21.2],[224,-21.63],[228,-22.05],[232,-22.47],[236,-22.89],[240,-23.3]],
+ Cl2:[[190,-21.05],[200,-21.19],[210,-21.72],[220,-21.82],[230,-21.64],[240,-21.82],[250,-21.34],[260,-20.7],[270,-20.08],[280,-19.59],[290,-19.21],[300,-18.92],[310,-18.73],[320,-18.63],[330,-18.59],[340,-18.63],[350,-18.72],[360,-18.88],[370,-19.08],[380,-19.3],[390,-19.53],[400,-19.74],[410,-19.89],[420,-20.02],[430,-20.14],[440,-20.26],[450,-20.41],[460,-20.59],[470,-20.79],[480,-21.02],[490,-21.27],[500,-21.55],[510,-21.85],[520,-22.17],[530,-22.5],[540,-22.86],[550,-23.24]]};
+const sig=(k,l)=>{const d=AB[k];if(l<=d[0][0])return d[0][1];for(let i=1;i<d.length;i++)if(l<=d[i][0])return d[i-1][1]+(d[i][1]-d[i-1][1])*(l-d[i-1][0])/(d[i][0]-d[i-1][0]);return -99};
+// Absorptionsstufe: 4 sehr stark, 3 stark, 2 schwach, 1 sehr schwach, 0 praktisch nicht
+const lev=(k,l)=>{const s=sig(k,l);return s>=-18?4:s>=-20?3:s>=-22?2:s>=-24.3?1:0};
+const BD=[
+ {k:'O2',n:'O2',b:'O=O',e:498,m:242,r:'zwei O-Atome entstehen'},
+ {k:'O3',n:'O3',b:'O–O',e:107,m:1118,r:'O2 und ein O-Atom entstehen'},
+ {k:'CFC',n:'CF2Cl2 (FCKW)',b:'C–Cl',e:340,m:352,r:'ein Cl-Radikal wird frei'},
+ {k:'Cl2',n:'Cl2',b:'Cl–Cl',e:243,m:492,r:'zwei Cl-Radikale entstehen'}];
 //#end
 
 /* ---------- Formeln als HTML und SVG ---------- */
@@ -453,18 +477,25 @@ $('chaps').innerHTML=CH.map(h=>`<button>${h.n}</button>`).join('');[...$('chaps'
 $('rxT').oninput=()=>{rxRun=false;rxV=$('rxT').value/1000;drawRx()};$('rxPlay').onclick=()=>{rxV=0;rxRun=true};
 
 /* ---------- Photonen-Labor ---------- */
-const BD=[
- {n:'O=O in O2',e:498,f:l=>l<=242?'Bricht: zwei O-Atome entstehen':''},
- {n:'O–O in O3',e:107,f:l=>l<200?'Bricht: Ozon absorbiert hier mäßig':l<=310?'Bricht: Ozon absorbiert sehr stark':l<=345?'Energie reicht, Ozon absorbiert nur schwach':l<450?'Energie reicht, Ozon absorbiert hier kaum':'Energie reicht, Ozon absorbiert nur schwach'},
- {n:'C–Cl in CF2Cl2',e:340,f:l=>l<=230?'Bricht: Cl-Radikal wird frei':'Energie reicht, das FCKW absorbiert hier aber kaum'},
- {n:'C–F in CF2Cl2',e:490,f:()=>'Bleibt meist heil: C–Cl ist schwächer und bricht zuerst'},
- {n:'Cl–Cl in Cl2',e:243,f:l=>l>=250&&l<=450?'Bricht: zwei Cl-Radikale entstehen':'Energie reicht, Chlor absorbiert hier aber kaum'}];
-$('bonds').innerHTML=BD.map((b,i)=>`<div class="bond"><div><strong>${fx(b.n)}</strong><br>${i==0||i==4?'':'ca. '}${b.e} kJ/mol</div><div class="bar"><i style="width:${b.e/7}%"></i><u id="bu${i}"></u></div><div id="bs${i}"></div></div>`).join('');
+const P=l=>(l-185)/5.15,LV=['praktisch keine','sehr schwach','schwach','stark','sehr stark'],YS=s=>60-Math.max(0,s+25)*7;
+const tick=[200,300,400,500,600].map(l=>`<span style="left:${P(l)}%">${l}</span>`).join('')+'<span style="left:100%;transform:translateX(-100%)">700 nm</span>';
+$('bonds').innerHTML=BD.map((b,i)=>{let all='0,60 ',on='',lo='';for(let l=185;l<=700;l++){const s=sig(b.k,l),y=YS(s).toFixed(1);all+=`${l-185},${y} `;const a=lev(b.k,l);if(l<=b.m&&a&&l<700){const z=`M${l-185} 60V${y}L${l-184} ${YS(sig(b.k,l+1)).toFixed(1)}V60z`;if(a>1)on+=z;else lo+=z}}
+ return`<div class="bond"><div class="bh"><h3>${fx(b.n)}</h3><strong id="bv${i}"></strong></div><div class="strip"><svg viewBox="0 0 515 60" preserveAspectRatio="none" role="img" aria-label="Absorptionskurve"><polygon points="${all}515,60" fill="var(--line)"/><path d="${on}" fill="var(--o3)"/><path d="${lo}" fill="var(--o3)" opacity=".5"/></svg><div class="lane"><i style="width:${Math.min(100,P(b.m))}%"></i></div><u id="bu${i}"></u></div><div class="tick" aria-hidden="true">${tick}</div><div class="chk"><span id="be${i}"></span><span id="ba${i}"></span></div><p id="bs${i}"></p></div>`}).join('');
+function why(b,l,en,a){
+ if(!en)return a>1?'Das Molekül nimmt das Licht zwar auf, aber die Energie reicht nicht zum Spalten.':'Weder Energie noch Absorption passen.';
+ if(b.k=='O2')return a>1?'Weil Luft zu 21 % aus O2 besteht, kommt dieses Licht kaum tiefer als bis in die obere Stratosphäre.':'Ein einzelnes Molekül trifft es selten. Weil Luft aber zu 21 % aus O2 besteht, entstehen so trotzdem genug O-Atome für die Ozonschicht.';
+ if(b.k=='CFC')return a?(l<=244?'Auch für C–F (ca. 490 kJ/mol) würde die Energie reichen. Trotzdem bricht C–Cl, die schwächere Bindung.':'Nur sehr wenige Moleküle nehmen dieses Licht auf.'):'Das Photon hätte genug Energie, geht aber einfach am Molekül vorbei.'+(l>=290?' Deshalb übersteht FCKW das Sonnenlicht in Bodennähe.':'');
+ if(b.k=='O3')return a==4?'Hier wirkt Ozon als Schutzschild, denn es fängt fast alle diese Photonen ab.':a==3?l>=310?'Ozon fängt nur noch einen Teil dieser Photonen ab, der Rest erreicht den Boden.':'Ozon fängt den größten Teil dieser Photonen ab.':l>=400?'Schon sichtbares Licht kann Ozon spalten, aber nur wenige Photonen werden aufgenommen. Der Rest kommt am Boden an.':'Ozon lässt dieses Licht fast vollständig durch.';
+ return a>2&&l<310?'Cl2 nimmt dieses Licht gut auf.':a>2?'Dieses Licht kommt auch in der unteren Stratosphäre an. Deshalb zerfällt Cl2 im Frühling so schnell.':'Nur wenige Photonen werden aufgenommen.'}
 function wave(){const l=+$('wl').value,E=119627/l;$('wlO').textContent=l+' nm';$('wlE').textContent=fmt(E)+' kJ/mol';
  $('wlW').textContent=l<280?'UV-C: wird vollständig von O₂ und O₃ abgefangen.':l<315?'UV-B: wird zum größten Teil von Ozon abgefangen. Der Rest verursacht Sonnenbrand und schädigt die DNA.':l<400?'UV-A: gelangt fast ungehindert zum Boden. Lässt die Haut altern.':'Sichtbares Licht: gelangt zum Boden.';
- BD.forEach((b,i)=>{$('bu'+i).style.left=Math.min(100,E/7)+'%';const ok=E>=b.e&&b.f(l),t=ok||'Energie reicht nicht';$('bs'+i).textContent=t;$('bs'+i).style.cssText=t.startsWith('Bricht')?'color:var(--hot);font-weight:700':''})}
-$('wl').oninput=wave;
-const seg=[[180,280,'#7a4fd0','UV-C'],[280,315,'#c2328f','UV-B'],[315,400,'#3578c9','UV-A']],P=l=>(l-180)/5.2;
+ [...$('wlP').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));$('specU').style.left=P(l)+'%';
+ BD.forEach((b,i)=>{const en=l<=b.m,a=lev(b.k,l),y=en&&a>0,yes=(id,ok,t)=>{$(id+i).innerHTML=`<b class="${ok?'y':'n'}">${ok?'✓':'✗'}</b> ${t}`};$('bu'+i).style.left=P(l)+'%';
+  yes('be',en,`Energie ${en?'reicht':'reicht nicht'}: ${b.b} braucht ${b.k=='CFC'||b.k=='O3'?'ca. ':''}${b.e} kJ/mol${b.m<700?', also höchstens '+b.m+' nm':''}`);yes('ba',a>0,'Absorption: '+LV[a]);
+  const v=$('bv'+i);v.textContent=y?(a>2?'Bindung bricht':a>1?'Bindung bricht gelegentlich':'Bindung bricht selten'):'Bindung bleibt heil';v.className=y?'y':'n';
+  $('bs'+i).innerHTML=fx((y?b.r[0].toUpperCase()+b.r.slice(1)+'. ':'')+why(b,l,en,a))})}
+$('wl').oninput=wave;$('wlP').onclick=e=>{const b=e.target.closest('button');if(b){$('wl').value=b.dataset.l;wave()}};
+const seg=[[185,280,'#7a4fd0','UV-C'],[280,315,'#c2328f','UV-B'],[315,400,'#3578c9','UV-A']];
 $('spec').innerHTML=`<defs><linearGradient id="vis">${['#6a2bd9','#1f5fe0','#12a5a0','#38a038','#f0d020','#f08020','#d02020'].map((k,i)=>`<stop offset="${i/6}" stop-color="${k}"/>`).join('')}</linearGradient></defs>`+seg.map(s=>`<rect x="${P(s[0])}%" width="${P(s[1])-P(s[0])}%" height="46" fill="${s[2]}"/><text x="${(P(s[0])+P(s[1]))/2}%" y="29" text-anchor="middle" font-size="13" font-weight="700" style="fill:#fff">${s[3].replace('UV-B',innerWidth<700?'B':'UV-B')}</text>`).join('')+`<rect x="${P(400)}%" width="${100-P(400)}%" height="46" fill="url(#vis)"/><text x="${P(490)}%" y="29" text-anchor="middle" font-size="14" font-weight="700" style="fill:#fff">sichtbar</text>`;
 
 /* ---------- Moleküle ---------- */
@@ -496,6 +527,7 @@ const Q=[
  ['Warum kann UV-A-Licht (350 nm) kein O2-Molekül spalten?',['Ein Photon trägt zu wenig Energie für die Doppelbindung','UV-A erreicht die Stratosphäre nicht','O2 hat keine Elektronen, die Licht aufnehmen'],0,'Bei 350 nm trägt ein Mol Photonen rund 342 kJ. Für die O=O-Bindung sind 498 kJ/mol nötig, also λ < 242 nm.'],
  ['Wozu braucht die Ozonbildung einen Stoßpartner M?',['M liefert das dritte Sauerstoff-Atom','M nimmt die frei werdende Energie auf','M absorbiert das UV-Licht'],1,'Ohne M würde die Energie im neuen Ozon-Molekül bleiben und es gleich wieder zerfallen lassen.'],
  ['Welche Bindung bricht in CF2Cl2 durch UV-C zuerst?',['C–F','F–Cl','C–Cl'],2,'C–Cl ist mit etwa 340 kJ/mol deutlich schwächer als C–F (etwa 490 kJ/mol). Eine F–Cl-Bindung gibt es im Molekül nicht.'],
+ ['Ein Photon mit 300 nm hat genug Energie für die C–Cl-Bindung. Warum spaltet es CF2Cl2 trotzdem nicht?',['CF2Cl2 absorbiert Licht dieser Wellenlänge praktisch nicht','Die C–F-Bindung muss immer zuerst brechen','Photonen können nur Sauerstoff spalten'],0,'Ausreichende Energie genügt nicht. Das Molekül muss das Photon auch aufnehmen, und das tut CF2Cl2 erst im UV-C.'],
  ['Ergänze: Cl• + O3 → ? + O2',['ClO•','ClO2','Cl2O'],0,'Links stehen ein Cl und drei O. Rechts sind zwei O schon in O2 enthalten, also bleibt ClO•.'],
  ['Warum ist Chlor beim Ozonabbau ein Katalysator?',['Es liefert die Energie für die Reaktion','Es wird im zweiten Schritt unverändert zurückgebildet','Es reagiert nur einmal, aber sehr schnell'],1,'Cl• wird in Schritt 1 gebunden und in Schritt 2 wieder frei. In der Gesamtgleichung O3 + O → 2 O2 kommt es nicht vor.'],
  ['Wodurch entsteht das Ozonloch gerade im antarktischen Frühling?',['Dort werden die meisten FCKW freigesetzt','Im Frühling ist die Antarktis am wärmsten','Auf Eiswolken bildet sich im Winter Cl2, das die Frühlingssonne spaltet'],2,'Die Eiswolken aktivieren im Winter das geparkte Chlor. Das erste Licht löst dann den schnellen Abbau aus.'],
