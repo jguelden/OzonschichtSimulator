@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-level="2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -86,14 +86,24 @@ svg text{font-family:inherit;fill:var(--ink)}
 @media(max-width:900px){.simgrid,.two,.ozon{grid-template-columns:minmax(0,1fr)}#task{grid-template-columns:minmax(0,1fr)}#task details{grid-column:1}#bonds{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.nums{grid-template-columns:1fr 1fr}nav a{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Schwierigkeitsstufen: data-min = ab dieser Stufe sichtbar, data-max=1 = nur in Einfach */
+[data-level="1"] [data-min="2"],[data-level="1"] [data-min="3"],[data-level="2"] [data-min="3"],[data-level="2"] [data-max="1"],[data-level="3"] [data-max="1"]{display:none!important}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:center}
+#levels{display:flex;border:2px solid #ffffff66;border-radius:26px;padding:3px}#levels button{border-color:transparent;background:none;padding:6px 18px}#levels button[aria-pressed=true]{background:var(--sun)}
+#levelT{font-size:15px;margin-top:8px}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14px;font-weight:600}#legend div{display:flex;align-items:center;gap:8px}#legend svg{width:48px;height:40px;flex:none}
+@media(min-width:601px){[data-level="1"] #sim .nums{grid-template-columns:repeat(3,minmax(0,1fr))}}
+[data-level="1"] .live1{grid-column:1/-1}
+@media(min-width:901px){[data-level="1"] .live1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}[data-level="1"] .live1 h3{margin-top:0!important}}
 </style>
 </head>
 <body>
 <div id="nojs">Der Simulator konnte nicht starten. Auf dem iPad führt die Vorschau in „Dateien“, Mail oder AirDrop kein JavaScript aus. Öffne die Seite in Safari über einen Internet-Link. Falls du das schon tust, aktualisiere iPadOS.</div>
-<nav aria-label="Abschnitte"><a href="#sim">Simulator</a><a href="#reaktionen">Reaktionen</a><a href="#photonen">Photonen-Labor</a><a href="#molekuele">Moleküle</a><a href="#zeit">Zeitreise</a><a href="#quiz">Quiz</a><a href="#modell">Modell und Quellen</a></nav>
+<nav aria-label="Abschnitte"><a href="#sim">Simulator</a><a href="#reaktionen">Reaktionen</a><a href="#photonen" data-min="2">Photonen-Labor</a><a href="#molekuele">Moleküle</a><a href="#zeit">Zeitreise</a><a href="#quiz">Quiz</a><a href="#modell">Modell und Quellen</a></nav>
 
 <section id="sim" class="band sky">
-  <h1>Ozonschicht-Simulator</h1>
+  <div class="top"><h1>Ozonschicht-Simulator</h1><div id="levels" role="group" aria-label="Schwierigkeitsstufe"><button data-l="1">Einfach</button><button data-l="2">Mittel</button><button data-l="3">Profi</button></div></div>
+  <p id="levelT" aria-live="polite"></p>
   <p class="lead">Ein Stück Stratosphäre in etwa 25 km Höhe. Wähle einen Versuch, stelle eine Vermutung auf und beobachte. Klicke auf ein Teilchen, um seine Strukturformel zu sehen.</p>
   <div class="row" id="exps" style="margin-top:16px"></div>
   <div class="simgrid">
@@ -101,46 +111,47 @@ svg text{font-family:inherit;fill:var(--ink)}
     <div class="panel">
       <div class="row"><button id="play">Pause</button><button id="reset">Neu starten</button></div>
       <div><label for="sun">Sonnenstrahlung <output id="sunO"></output></label><input type="range" id="sun" min="0" max="200" step="10" value="100"></div>
-      <div><label for="speed">Zeitraffer <output id="speedO"></output></label><input type="range" id="speed" min="0.25" max="10" step="0.25" value="1"></div>
+      <div data-min="2"><label for="speed">Zeitraffer <output id="speedO"></output></label><input type="range" id="speed" min="0.25" max="10" step="0.25" value="1"></div>
       <strong>Stoffe einbringen oder entnehmen</strong>
       <div id="mix"></div>
-      <button id="ice" aria-pressed="false">Polare Eiswolken</button>
-      <button id="labels" aria-pressed="true">Gleichungen im Bild</button>
-      <p style="font-size:14px">UV-C violett, UV-B pink, UV-A hellblau.<br>Jeder Strahl ist ein Photon.</p>
+      <button id="ice" data-min="2" aria-pressed="false">Polare Eiswolken</button>
+      <button id="labels" aria-pressed="true"><span data-min="2">Gleichungen im Bild</span><span data-max="1">Beschriftung im Bild</span></button>
+      <p data-max="1" style="font-size:14px">Violette Strahlen (UV-C) sind besonders energiereich. Pinke Strahlen (UV-B) verursachen Sonnenbrand.</p><div id="legend" data-max="1"></div>
+      <p data-min="2" style="font-size:14px">UV-C violett, UV-B pink, UV-A hellblau.<br>Jeder Strahl ist ein Photon.</p>
     </div>
   </div>
   <div class="nums">
     <div><b id="nO3">0</b><span>Ozon-Moleküle (O<sub>3</sub>)</span></div>
     <div><b id="nUV">0 %</b><span>der UV-B-Photonen erreichen den Boden</span></div>
-    <div><b id="nCl">0</b><span>aktive Chlor-Teilchen (Cl• und ClO•)</span></div>
-    <div><b id="nK">0</b><span>O<sub>3</sub> zerstört vom fleißigsten Cl-Atom</span></div>
+    <div data-min="2"><b id="nCl">0</b><span>aktive Chlor-Teilchen (Cl• und ClO•)</span></div>
+    <div><b id="nK">0</b><span data-min="2">O<sub>3</sub> zerstört vom fleißigsten Cl-Atom</span><span data-max="1">Ozon-Moleküle hat ein einziges Chlor-Atom zerstört (Höchstwert)</span></div>
   </div>
   <div id="task" aria-live="polite"></div>
 </section>
 
 <section id="live" class="band">
   <div class="two">
-    <div><h3>Ozon und aktives Chlor im Verlauf</h3><div class="row" id="span" role="group" aria-label="Angezeigter Zeitraum"><span>Zeitraum:</span><button data-t="60">1 min</button><button data-t="300">5 min</button><button data-t="900">15 min</button><button data-t="0">Alles</button></div><svg id="hist" role="img" aria-label="Verlauf der Teilchenzahlen"></svg>
-      <h3 style="margin-top:20px">Ausgewähltes Teilchen</h3><div class="row view"><button data-view="2" aria-pressed="true">Strukturformel</button><button data-view="3" aria-pressed="false">3D-Modell</button></div><div id="inspect"></div></div>
-    <div><h3>Welche Reaktionen laufen gerade ab?</h3><p style="color:var(--soft)">Anzahl seit dem Start. Ein Klick öffnet die Reaktion mit Strukturformeln.</p><ul id="tally"></ul></div>
+    <div class="live1"><div><h3>Ozon und aktives Chlor im Verlauf</h3><div class="row" data-min="2" id="span" role="group" aria-label="Angezeigter Zeitraum"><span>Zeitraum:</span><button data-t="60">1 min</button><button data-t="300">5 min</button><button data-t="900">15 min</button><button data-t="0">Alles</button></div><svg id="hist" role="img" aria-label="Verlauf der Teilchenzahlen"></svg></div>
+      <div><h3 style="margin-top:20px">Ausgewähltes Teilchen</h3><div class="row view"><button data-view="2" aria-pressed="true">Strukturformel</button><button data-view="3" aria-pressed="false">3D-Modell</button></div><div id="inspect"></div></div></div>
+    <div data-min="2"><h3>Welche Reaktionen laufen gerade ab?</h3><p style="color:var(--soft)">Anzahl seit dem Start. Ein Klick öffnet die Reaktion mit Strukturformeln.</p><ul id="tally"></ul></div>
   </div>
 </section>
 
 <section id="reaktionen" class="band pale">
   <h2>Die Reaktionen Schritt für Schritt</h2>
-  <p class="lead">Ziehe am Regler: Du siehst, welche Bindungen brechen und welche neu entstehen. Striche an den Atomen sind freie Elektronenpaare, Punkte sind einzelne (ungepaarte) Elektronen.</p>
+  <p class="lead">Ziehe am Regler: Du siehst, welche Bindungen brechen und welche neu entstehen. <span data-min="2">Striche an den Atomen sind freie Elektronenpaare, Punkte sind einzelne (ungepaarte) Elektronen.</span></p>
   <div class="row" id="chaps" style="margin:18px 0 12px"></div>
   <p id="chapText"></p>
   <div id="steps" style="margin-top:12px"></div>
   <div class="eq" id="rxEq" aria-live="polite"></div>
-  <div class="facts" id="rxFacts"></div>
+  <div class="facts" data-min="2" id="rxFacts"></div>
   <svg id="rx" role="img" aria-label="Reaktion mit Strukturformeln"></svg>
   <div class="row" style="flex-wrap:nowrap;margin-top:8px"><button id="rxPlay" style="flex:none">Abspielen</button><input type="range" id="rxT" min="0" max="1000" value="0" aria-label="Reaktionsverlauf"></div>
   <p id="rxText" style="margin-top:8px"></p>
   <div class="net" id="net"></div>
 </section>
 
-<section id="photonen" class="band">
+<section id="photonen" data-min="2" class="band">
   <h2>Photonen-Labor: Welches Licht bricht welche Bindung?</h2>
   <p class="lead">Damit Licht eine Bindung spaltet, müssen <strong>zwei Bedingungen gleichzeitig</strong> erfüllt sein:</p>
   <ol class="cond"><li><strong>Die Energie reicht.</strong> Je kürzer die Wellenlänge, desto mehr Energie trägt ein Photon. Sie muss mindestens so groß sein wie die Bindungsenergie.</li><li><strong>Das Molekül absorbiert das Licht.</strong> Jeder Stoff nimmt nur bestimmte Wellenlängen auf. Ein Photon, das nicht absorbiert wird, fliegt vorbei und bewirkt nichts, egal wie viel Energie es hat.</li></ol>
@@ -152,21 +163,21 @@ svg text{font-family:inherit;fill:var(--ink)}
   <p class="key"><span><i style="background:var(--o3)"></i>Licht wird absorbiert, Bindung bricht</span><span><i style="background:var(--o3);opacity:.5"></i>sehr schwache Absorption, Bindung bricht selten</span><span><i style="background:var(--line)"></i>Licht wird absorbiert, aber Energie zu klein</span><span><i style="background:var(--sun)"></i>Energie reicht</span><span><i style="background:var(--hot)"></i>deine Wellenlänge</span></p>
   <div id="bonds"></div>
   <details style="margin-top:14px"><summary>Forscherfrage: Bei 300 nm reicht die Energie für die C–Cl-Bindung. Warum bleibt das FCKW trotzdem heil?</summary><p>Ein Molekül kann ein Photon nur aufnehmen, wenn dessen Energie zu einem erlaubten Sprung eines Elektrons in einen höheren Energiezustand passt. Bei FCKW liegt dieser Sprung deutlich höher als die Bindungsenergie, nämlich im UV-C. Dieses Licht gibt es erst oberhalb eines großen Teils der Ozonschicht. Darum steigen FCKW unzerstört bis in die Stratosphäre auf.</p></details>
-  <details><summary>Für Profis: Wie sind die Kurven gezeichnet?</summary><p>Gezeigt ist der gemessene Absorptionsquerschnitt. Die Höhe ist logarithmisch: Jede Zehntelhöhe mehr bedeutet etwa siebenmal so starke Absorption. Sonst wäre neben Ozon (255 nm) nichts anderes zu sehen. Die Grenzen zwischen „schwach“ und „stark“ sind für dieses Labor festgelegt, in der Natur ist der Übergang fließend. Wie oft eine Bindung wirklich bricht, hängt außerdem davon ab, wie viele Photonen dieser Wellenlänge vorhanden sind.</p></details>
+  <details data-min="3"><summary>Für Profis: Wie sind die Kurven gezeichnet?</summary><p>Gezeigt ist der gemessene Absorptionsquerschnitt. Die Höhe ist logarithmisch: Jede Zehntelhöhe mehr bedeutet etwa siebenmal so starke Absorption. Sonst wäre neben Ozon (255 nm) nichts anderes zu sehen. Die Grenzen zwischen „schwach“ und „stark“ sind für dieses Labor festgelegt, in der Natur ist der Übergang fließend. Wie oft eine Bindung wirklich bricht, hängt außerdem davon ab, wie viele Photonen dieser Wellenlänge vorhanden sind.</p></details>
 </section>
 
 <section id="molekuele" class="band">
   <h2>Die Moleküle und ihre Strukturformeln</h2>
   <div class="row view"><button data-view="2" aria-pressed="true">Strukturformel</button><button data-view="3" aria-pressed="false">3D-Modell</button><button id="spin" hidden>Drehung anhalten</button></div>
-  <p id="hint3" hidden style="margin-top:10px">Ziehe an einem Modell, um es zu drehen. Freie Elektronenpaare und einzelne Elektronen zeigt nur die Strukturformel. Ein durchgezogener und ein gestrichelter Stab stehen für eine Bindung zwischen Einfach- und Doppelbindung.</p>
-  <div class="ozon pale" style="border-radius:18px;padding:20px">
+  <p id="hint3" hidden style="margin-top:10px">Ziehe an einem Modell, um es zu drehen. <span data-min="2">Freie Elektronenpaare und einzelne Elektronen zeigt nur die Strukturformel.</span> Ein durchgezogener und ein gestrichelter Stab stehen für eine Bindung zwischen Einfach- und Doppelbindung.</p>
+  <div class="ozon pale" data-min="2" style="border-radius:18px;padding:20px">
     <div id="meso"></div>
     <div><h3>Ozon lässt sich nicht mit einer einzigen Formel beschreiben</h3>
     <p style="margin:10px 0">Man zeichnet zwei mesomere Grenzformeln. In Wirklichkeit springt die Doppelbindung nicht hin und her: Die Elektronen sind über alle drei Atome verteilt. Beide Bindungen sind deshalb gleich lang (128 pm), zwischen Einfach- und Doppelbindung. Der Winkel beträgt etwa 117°.</p>
     <button id="mesoB">Andere Grenzformel zeigen</button></div>
   </div>
   <div id="mols"></div>
-  <p style="margin-top:20px;color:var(--soft);font-size:15px">Die Strukturformeln sind flach gezeichnet, den räumlichen Bau zeigt das 3D-Modell. Um Kohlenstoff mit vier Bindungspartnern sitzen die Atome in Wirklichkeit tetraedrisch. ODP = Ozonabbaupotenzial (R-11 = 1), GWP = Treibhauspotenzial über 100 Jahre (CO<sub>2</sub> = 1). Werte nach WMO 2022. In Gesetzestexten wie dem Montreal-Protokoll stehen teils ältere Zahlen.</p>
+  <p data-min="2" style="margin-top:20px;color:var(--soft);font-size:15px">Die Strukturformeln sind flach gezeichnet, den räumlichen Bau zeigt das 3D-Modell. Um Kohlenstoff mit vier Bindungspartnern sitzen die Atome in Wirklichkeit tetraedrisch. ODP = Ozonabbaupotenzial (R-11 = 1), GWP = Treibhauspotenzial über 100 Jahre (CO<sub>2</sub> = 1). Werte nach WMO 2022. In Gesetzestexten wie dem Montreal-Protokoll stehen teils ältere Zahlen.</p>
 </section>
 
 <section id="zeit" class="band sky" style="--ink:#fff;--soft:#cfe0f7;--line:#ffffff55">
@@ -180,7 +191,7 @@ svg text{font-family:inherit;fill:var(--ink)}
   </div>
   <input type="range" id="year" min="1960" max="2065" value="2026" aria-label="Jahr" style="margin-top:12px">
   <svg id="tl" role="img" aria-label="Ozonverlauf 1960 bis 2065 mit und ohne Montreal-Protokoll"></svg>
-  <p style="font-size:14px">Kurven gerundet und geglättet nach WMO (2022) und Newman u. a. (2009). UV-Faktor abgeschätzt mit der Faustformel UV ~ (Ozonmenge)<sup>−1,2</sup>.</p>
+  <p style="font-size:14px">Kurven gerundet und geglättet nach WMO (2022) und Newman u. a. (2009). <span data-min="2">UV-Faktor abgeschätzt mit der Faustformel UV ~ (Ozonmenge)<sup>−1,2</sup>.</span></p>
 </section>
 
 <section id="quiz" class="band">
@@ -195,16 +206,17 @@ svg text{font-family:inherit;fill:var(--ink)}
   <div class="two" style="margin-top:18px">
     <div><p>Jedes Modell lässt etwas weg. Überlege, welche Vereinfachung deine Beobachtung beeinflusst.</p>
     <ul style="padding-left:20px"><li>Ozon ist viel zu häufig gezeichnet. Selbst in der Ozonschicht sind nur einige wenige von 1 000 000 Teilchen Ozon.</li>
-    <li>Stickstoff (N<sub>2</sub>) fehlt, obwohl er 78 % der Luft ausmacht. Er wirkt meist nur als Stoßpartner M.</li>
+    <li>Stickstoff (N<sub>2</sub>) fehlt, obwohl er 78 % der Luft ausmacht.<span data-min="2"> Er wirkt meist nur als Stoßpartner M.</span></li>
+    <li data-max="1">Diese Stufe zeigt weder Elektronen noch UV-A-Strahlung und kürzt manche Reaktionen ab. Mehr davon siehst du in den Stufen Mittel und Profi.</li>
     <li>Zeit ist stark gerafft. Ein FCKW-Molekül braucht Jahre bis in die Stratosphäre und bleibt dort Jahrzehnte.</li>
     <li>Reaktionswahrscheinlichkeiten sind so gewählt, dass man die Zusammenhänge gut sieht. Es sind keine gemessenen Geschwindigkeiten.</li>
-    <li>Radikale wie •CF<sub>2</sub>Cl und •CH<sub>3</sub> reagieren in mehreren Schritten weiter. Der Simulator kürzt das ab: Aus •CF<sub>2</sub>Cl wird nach kurzer Zeit das zweite Chlor-Atom frei, der Rest und •CH<sub>3</sub> werden ausgeblendet.</li>
+    <li data-min="2">Radikale wie •CF<sub>2</sub>Cl und •CH<sub>3</sub> reagieren in mehreren Schritten weiter. Der Simulator kürzt das ab: Aus •CF<sub>2</sub>Cl wird nach kurzer Zeit das zweite Chlor-Atom frei, der Rest und •CH<sub>3</sub> werden ausgeblendet.</li>
     <li>Stoffe gezielt entnehmen geht nur im Modell. In der echten Stratosphäre lassen sich FCKW oder Chlor nicht wieder einsammeln.</li>
-    <li>Natürliche Abbauzyklen mit NO und OH sind nicht enthalten, ebenso Brom. Ein Brom-Atom zerstört etwa 60-mal so viel Ozon wie ein Chlor-Atom, ist aber viel seltener.</li></ul></div>
+    <li data-min="3">Natürliche Abbauzyklen mit NO und OH sind nicht enthalten, ebenso Brom. Ein Brom-Atom zerstört etwa 60-mal so viel Ozon wie ein Chlor-Atom, ist aber viel seltener.</li></ul></div>
     <div><h3>Ozonschicht und Treibhauseffekt sind zwei verschiedene Probleme</h3><p style="margin:8px 0 18px">Das Ozonloch verursacht nicht die Erderwärmung. FCKW verbinden beide Themen, weil sie zugleich Ozon zerstören und starke Treibhausgase sind.</p>
     <h3>Quellen</h3><ul style="padding-left:20px"><li>WMO/UNEP: Scientific Assessment of Ozone Depletion 2022, mit „Twenty Questions and Answers“ (Ozonverlauf, Lebensdauern, ODP, GWP)</li><li>P. Newman u. a.: What would have happened to the ozone layer if CFCs had not been regulated? Atmos. Chem. Phys. 9, 2113 (2009)</li><li>M. Molina, F. S. Rowland: Nature 249, 810 (1974)</li><li>J. Farman u. a.: Nature 315, 207 (1985)</li><li>J. Anderson u. a.: J. Geophys. Res. 94, 11465 (1989), Messflüge zu ClO und Ozon von 1987</li><li>Reaktionsenthalpien: berechnet aus Standardbildungsenthalpien (NIST-JANAF und NIST WebBook). Mit „ca.“ markierte Werte sind Näherungen.</li><li>Absorptionsdaten: JPL Publication 10-6 (2011), K. Yoshino u. a. (1992) und J. Tellinghuisen (2003), abgerufen über den MPI-Mainz UV/VIS Spectral Atlas, H. Keller-Rudek u. a.: Earth Syst. Sci. Data 5, 365 (2013)</li><li>Molekülgeometrien: NIST CCCBDB, soweit dort vorhanden</li></ul></div>
   </div>
-  <p id="version" style="margin-top:28px;font-size:14px;color:var(--soft)">Version 1.4.0 vom 20.12.2026</p>
+  <p id="version" style="margin-top:28px;font-size:14px;color:var(--soft)">Version 1.5.0 vom 25.12.2026</p>
 </section>
 
 <script>
@@ -269,13 +281,13 @@ const GEO=(()=>{const g={O:{p:[N0]},Cl:{p:[N0]},M:{p:[N0]},
  g.O3b=g.O3;g.OCl=g.ClO;g.ClH={...g.HCl,p:[...g.HCl.p].reverse()};return g})();
 /* ---------- Reaktionen. map: Platz jedes linken Atoms auf der rechten Seite ---------- */
 const R={
- o2:{s:'O2 + hν → 2 O',L:['O2'],R:['O','O'],w:'UV-C, λ < 242 nm',h:'+498',uv:'c',t:'Sauerstoff wird gespalten',x:'Ein energiereiches UV-C-Photon trifft ein Sauerstoff-Molekül und bricht die Doppelbindung. Es entstehen zwei sehr reaktionsfreudige Sauerstoff-Atome. Diese Spaltung durch Licht heißt Fotolyse.'},
- make:{s:'O + O2 + M → O3 + M',L:['O','O2','M'],R:['O3b','M'],h:'−107',t:'Ozon entsteht',x:'Das Sauerstoff-Atom lagert sich an ein O2-Molekül an. Ein Stoßpartner M (meist N2 oder O2) nimmt die frei werdende Energie auf. Ohne ihn würde das Ozon sofort wieder zerfallen. Dabei erwärmt sich die Stratosphäre.'},
- o3:{s:'O3 + hν → O2 + O',L:['O3'],R:['O2','O'],w:'UV-C und UV-B, etwa 200 bis 310 nm',h:'+107',uv:'b',t:'Ozon fängt UV ab',x:'Das ist die Schutzwirkung: Ozon absorbiert das UV-Photon und zerfällt. Das freie O-Atom trifft meist gleich wieder auf O2 und bildet neues Ozon. Das Ozon ist also nicht verloren, die UV-Strahlung wurde in Wärme umgewandelt.'},
+ o2:{x1:'UV-C-Strahlung trifft ein Sauerstoff-Molekül und spaltet es. Es entstehen zwei einzelne Sauerstoff-Atome. Sie reagieren sehr schnell weiter.',s:'O2 + hν → 2 O',L:['O2'],R:['O','O'],w:'UV-C, λ < 242 nm',h:'+498',uv:'c',t:'Sauerstoff wird gespalten',x:'Ein energiereiches UV-C-Photon trifft ein Sauerstoff-Molekül und bricht die Doppelbindung. Es entstehen zwei sehr reaktionsfreudige Sauerstoff-Atome. Diese Spaltung durch Licht heißt Fotolyse.'},
+ make:{x1:'Ein einzelnes Sauerstoff-Atom verbindet sich mit einem Sauerstoff-Molekül. So entsteht Ozon.',s:'O + O2 + M → O3 + M',L:['O','O2','M'],R:['O3b','M'],h:'−107',t:'Ozon entsteht',x:'Das Sauerstoff-Atom lagert sich an ein O2-Molekül an. Ein Stoßpartner M (meist N2 oder O2) nimmt die frei werdende Energie auf. Ohne ihn würde das Ozon sofort wieder zerfallen. Dabei erwärmt sich die Stratosphäre.'},
+ o3:{x1:'Das ist der Schutz: Ozon fängt UV-Strahlung ab und zerfällt dabei. Das freie Sauerstoff-Atom bildet meist sofort wieder neues Ozon.',s:'O3 + hν → O2 + O',L:['O3'],R:['O2','O'],w:'UV-C und UV-B, etwa 200 bis 310 nm',h:'+107',uv:'b',t:'Ozon fängt UV ab',x:'Das ist die Schutzwirkung: Ozon absorbiert das UV-Photon und zerfällt. Das freie O-Atom trifft meist gleich wieder auf O2 und bildet neues Ozon. Das Ozon ist also nicht verloren, die UV-Strahlung wurde in Wärme umgewandelt.'},
  lose:{s:'O + O3 → 2 O2',L:['O','O3b'],R:['O2','O2'],h:'−392',t:'Natürlicher Abbau',x:'Trifft ein O-Atom auf Ozon statt auf O2, entstehen zwei Sauerstoff-Moleküle. Erst dieser Schritt baut Ozon dauerhaft ab. Er läuft langsam ab und hält mit der Ozonbildung ein Gleichgewicht.'},
- cfc:{s:'CF2Cl2 + hν → •CF2Cl + •Cl',L:['CFC'],R:['CF2Cl','Cl'],w:'UV-C, unter etwa 230 nm',h:'ca. +340',uv:'c',t:'Startreaktion',x:'In Bodennähe sind FCKW extrem stabil. Erst in der Stratosphäre trifft sie energiereiches UV-C. Die schwächste Bindung bricht: C–Cl, nicht C–F. Das Elektronenpaar wird gleichmäßig aufgeteilt (Homolyse), es entstehen zwei Radikale.'},
- kill:{s:'Cl• + O3 → ClO• + O2',L:['Cl','O3b'],R:['ClO','O2'],h:'−163',t:'Kettenschritt 1',x:'Das Chlor-Radikal entreißt dem Ozon ein Sauerstoff-Atom. Es entstehen Chlormonoxid und normaler Sauerstoff. Ein Ozon-Molekül ist zerstört.'},
- back:{s:'ClO• + O → Cl• + O2',L:['ClO','O'],R:['Cl','O2'],h:'−229',t:'Kettenschritt 2',x:'Chlormonoxid trifft auf ein freies O-Atom. Das Chlor-Radikal wird wieder frei und kann das nächste Ozon angreifen. Chlor wird nicht verbraucht: Es ist ein Katalysator.'},
+ cfc:{x1:'Am Boden sind FCKW sehr stabil. Erst hoch oben trifft sie die energiereiche UV-C-Strahlung und spaltet ein Chlor-Atom ab.',s:'CF2Cl2 + hν → •CF2Cl + •Cl',L:['CFC'],R:['CF2Cl','Cl'],w:'UV-C, unter etwa 230 nm',h:'ca. +340',uv:'c',t:'Startreaktion',x:'In Bodennähe sind FCKW extrem stabil. Erst in der Stratosphäre trifft sie energiereiches UV-C. Die schwächste Bindung bricht: C–Cl, nicht C–F. Das Elektronenpaar wird gleichmäßig aufgeteilt (Homolyse), es entstehen zwei Radikale.'},
+ kill:{x1:'Das Chlor-Atom nimmt dem Ozon ein Sauerstoff-Atom weg. Das Ozon ist zerstört. Übrig bleiben Chlormonoxid (ClO) und normaler Sauerstoff.',s:'Cl• + O3 → ClO• + O2',L:['Cl','O3b'],R:['ClO','O2'],h:'−163',t:'Kettenschritt 1',x:'Das Chlor-Radikal entreißt dem Ozon ein Sauerstoff-Atom. Es entstehen Chlormonoxid und normaler Sauerstoff. Ein Ozon-Molekül ist zerstört.'},
+ back:{x1:'ClO trifft auf ein einzelnes Sauerstoff-Atom. Das Chlor-Atom wird wieder frei und kann das nächste Ozon-Molekül zerstören.',s:'ClO• + O → Cl• + O2',L:['ClO','O'],R:['Cl','O2'],h:'−229',t:'Kettenschritt 2',x:'Chlormonoxid trifft auf ein freies O-Atom. Das Chlor-Radikal wird wieder frei und kann das nächste Ozon angreifen. Chlor wird nicht verbraucht: Es ist ein Katalysator.'},
  hcl:{s:'Cl• + CH4 → HCl + •CH3',L:['Cl','CH4'],R:['ClH','CH3'],h:'+8',t:'Reservoir Chlorwasserstoff',x:'Methan fängt das Chlor-Radikal ab. HCl greift Ozon nicht an. Das Chlor ist aber nur geparkt, deshalb nennt man HCl eine Reservoirverbindung.'},
  cln:{s:'ClO• + NO2 + M → ClONO2 + M',L:['ClO','NO2','M'],R:['ClONO2','M'],h:'ca. −111',t:'Reservoir Chlornitrat',x:'Zwei Radikale verbinden sich, ihre Einzelelektronen bilden ein gemeinsames Elektronenpaar. Auch Chlornitrat greift Ozon nicht direkt an.'},
  ice:{s:'HCl + ClONO2 → Cl2 + HNO3',L:['HCl','ClONO2'],R:['Cl2','HNO3'],map:[2,0,1,3,4,5,6],h:'ca. −65',w0:'auf Wolkenteilchen, unter etwa −78 °C',t:'Polarnacht: Chlor wird aktiviert',x:'Im dunklen antarktischen Winter bilden sich polare Stratosphärenwolken. Auf ihrer Oberfläche reagieren beide Reservoirstoffe miteinander. Das entstandene Chlor sammelt sich an, die Salpetersäure bleibt im Eis gebunden. Damit fehlt später NO2, das Chlor wieder einfangen könnte.'},
@@ -285,14 +297,15 @@ const R={
  doo:{s:'ClOO• + M → Cl• + O2 + M',L:['OOCl','M'],R:['O2','Cl','M'],h:'ca. +20',t:'Zweites Chlor wird frei',x:'Das ClOO-Radikal zerfällt schon durch Stöße. Beide Chlor-Atome sind zurück und greifen erneut Ozon an (Cl• + O3 → ClO• + O2, zweimal).'}
 };
 const CH=[
- {n:'Ozon im Gleichgewicht',r:['o2','make','o3','lose'],x:'Ozon wird ständig gebildet und abgebaut. Diesen Kreislauf beschrieb Sydney Chapman 1930.',net:'Bildung insgesamt: 3 O2 → 2 O3 (aus Schritt 1 und zweimal Schritt 2, angetrieben durch UV-C)',nx:'Die Schritte 2 und 3 wechseln sich sehr oft ab. Dabei bleibt die Ozonmenge gleich, aber UV-Strahlung wird laufend in Wärme umgewandelt.'},
- {n:'FCKW-Kettenreaktion',r:['cfc','kill','back'],x:'FCKW waren als Kühlmittel und Treibgas beliebt, weil sie ungiftig, nicht brennbar und reaktionsträge sind. Genau deshalb gelangen sie unverändert bis in die Stratosphäre.',net:'Kettenschritt 1 + 2 zusammen: O3 + O → 2 O2',nx:'Cl• und ClO• kürzen sich heraus. Das ist das Kennzeichen eines Katalysators. Ein einziges Chlor-Atom kann so viele tausend Ozon-Moleküle zerstören, bevor es die Stratosphäre verlässt. Die US-Umweltbehörde EPA nennt sogar über 100 000.'},
- {n:'Chlor wird geparkt',r:['hcl','cln'],x:'Die Kette läuft nicht ewig. Andere Stoffe fangen Chlor-Teilchen ab und bilden Reservoirverbindungen.',net:'Aktives Chlor (Cl•, ClO•) → Reservoir (HCl, ClONO2)',nx:'Normalerweise steckt der größte Teil des Chlors in den Reservoiren. Ein Teil wird mit der Zeit als HCl ausgeregnet.'},
- {n:'Ozonloch über der Antarktis',r:['ice','cl2','kill','dim','dph','doo'],x:'Warum entsteht das Loch ausgerechnet am Südpol und im Frühling? Kälte, Eiswolken, Dunkelheit und dann Licht wirken zusammen. Ein Ring aus Wind, der Polarwirbel, sperrt die Luft im Winter ein.',net:'Dimer-Zyklus insgesamt: 2 O3 → 3 O2',nx:'Dieser Zyklus braucht keine freien O-Atome. So kann in 14 bis 20 km Höhe fast das gesamte Ozon innerhalb weniger Wochen verschwinden.'}
+ {n:'Ozon im Gleichgewicht',r:['o2','make','o3','lose'],r1:['o2','make','o3'],x1:'Ozon wird ständig neu gebildet und wieder gespalten.',net1:'Aus Sauerstoff entsteht Ozon: 3 O2 → 2 O3',nx1:'Die Energie dafür kommt von der UV-Strahlung der Sonne. Schritt 2 und 3 wiederholen sich ständig. So wird UV-Strahlung abgefangen, bevor sie uns erreicht.',x:'Ozon wird ständig gebildet und abgebaut. Diesen Kreislauf beschrieb Sydney Chapman 1930.',net:'Bildung insgesamt: 3 O2 → 2 O3 (aus Schritt 1 und zweimal Schritt 2, angetrieben durch UV-C)',nx:'Die Schritte 2 und 3 wechseln sich sehr oft ab. Dabei bleibt die Ozonmenge gleich, aber UV-Strahlung wird laufend in Wärme umgewandelt.'},
+ {n:'FCKW-Kettenreaktion',r:['cfc','kill','back'],x1:'FCKW steckten früher in Kühlschränken und Spraydosen. Sie sind so stabil, dass sie bis in die Ozonschicht aufsteigen.',net1:'Schritt 2 und 3 zusammen: O3 + O → 2 O2',nx1:'Das Chlor-Atom wird nicht verbraucht. So einen Stoff nennt man Katalysator. Ein einziges Chlor-Atom kann viele tausend Ozon-Moleküle zerstören.',x:'FCKW waren als Kühlmittel und Treibgas beliebt, weil sie ungiftig, nicht brennbar und reaktionsträge sind. Genau deshalb gelangen sie unverändert bis in die Stratosphäre.',net:'Kettenschritt 1 + 2 zusammen: O3 + O → 2 O2',nx:'Cl• und ClO• kürzen sich heraus. Das ist das Kennzeichen eines Katalysators. Ein einziges Chlor-Atom kann so viele tausend Ozon-Moleküle zerstören, bevor es die Stratosphäre verlässt. Die US-Umweltbehörde EPA nennt sogar über 100 000.'},
+ {n:'Chlor wird geparkt',min:3,r:['hcl','cln'],x:'Die Kette läuft nicht ewig. Andere Stoffe fangen Chlor-Teilchen ab und bilden Reservoirverbindungen.',net:'Aktives Chlor (Cl•, ClO•) → Reservoir (HCl, ClONO2)',nx:'Normalerweise steckt der größte Teil des Chlors in den Reservoiren. Ein Teil wird mit der Zeit als HCl ausgeregnet.'},
+ {n:'Ozonloch über der Antarktis',min:2,r:['ice','cl2','kill','dim','dph','doo'],r2:['ice','cl2','kill'],x2:'Normalerweise steckt das meiste Chlor in Reservoirstoffen wie HCl und ClONO2, die Ozon nicht angreifen. Im Winter sperrt ein Ring aus Wind, der Polarwirbel, die kalte Luft über der Antarktis ein. Eiswolken, Dunkelheit und dann Licht setzen das Chlor frei.',net2:'Reservoirstoffe → Cl2 → sehr viele Chlor-Radikale auf einmal',nx2:'So kann in 14 bis 20 km Höhe fast das gesamte Ozon innerhalb weniger Wochen verschwinden. Dort gibt es kaum freie O-Atome. Wie das Chlor trotzdem immer wieder frei wird, zeigt die Stufe Profi.',x:'Warum entsteht das Loch ausgerechnet am Südpol und im Frühling? Kälte, Eiswolken, Dunkelheit und dann Licht wirken zusammen. Ein Ring aus Wind, der Polarwirbel, sperrt die Luft im Winter ein.',net:'Dimer-Zyklus insgesamt: 2 O3 → 3 O2',nx:'Dieser Zyklus braucht keine freien O-Atome. So kann in 14 bis 20 km Höhe fast das gesamte Ozon innerhalb weniger Wochen verschwinden.'}
 ];
 const RAD={O:8,O2:12,O3:15,CFC:19,CF2Cl:17,Cl:10,ClO:14,Cl2:15,HCl:12,CH4:14,CH3:13,NO2:14,ClONO2:20,ClOOCl:20,ICE:34};
 /* ---------- Simulation ohne Grafik ---------- */
-function makeSim(W,H,rnd=Math.random){
+// z: Vergrößerung der Stufe „Einfach“. Kleineres Feld, dafür weniger Photonen mit größerem Trefferradius, damit das Gleichgewicht gleich bleibt
+function makeSim(W,H,rnd=Math.random,z=1){
  const S={W,H,G:H-64,p:[],ph:[],ev:[],ice:false,sun:1,t:0,tally:{},best:0,uvb:[],acc:{a:0,b:0,c:0}};let id=1;
  const add=S.add=(k,x,y,o)=>{const an=rnd()*6.283,v=k=='ICE'?7:k=='O'?95:k=='Cl'?85:55+rnd()*25,r=RAD[k];
   const q={id:id++,k,x:x??r+rnd()*(W-2*r),y:y??r+rnd()*(S.G-2*r),vx:Math.cos(an)*v,vy:Math.sin(an)*v,r,a:rnd()*6.28,va:(rnd()-.5)*2,age:0,kills:0,...o};S.p.push(q);return q};
@@ -320,7 +333,7 @@ function makeSim(W,H,rnd=Math.random){
   if(f.k=='a'||f.k=='b'){if(q.k=='Cl2'&&near(f,q,18)){del(q);fire('cl2',x,y);add('Cl',x-12,y);add('Cl',x+12,y);return 1}
    if(q.k=='ClOOCl'&&near(f,q,20)){del(q);fire('dph',x,y);fire('doo',x,y);add('Cl',x-14,y,{kills:q.ks[0]});add('Cl',x+14,y,{kills:q.ks[1]});add('O2',x,y+14);return 1}}
   return 0};
- const near=(f,q,r)=>(f.x-q.x)**2+(f.y-q.y)**2<r*r;
+ const near=(f,q,r)=>(f.x-q.x)**2+(f.y-q.y)**2<r*r*z*z;
  S.step=dt=>{S.t+=dt;const late=[];
   for(const q of S.p){q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;q.age+=dt;
    if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}if(q.x>W-q.r){q.x=W-q.r;q.vx=-Math.abs(q.vx)}
@@ -338,20 +351,20 @@ function makeSim(W,H,rnd=Math.random){
   // Geschwindigkeiten sanft zum Sollwert ziehen (Temperatur bleibt gleich)
   for(const q of S.p){const v=Math.hypot(q.vx,q.vy)||1,z=q.k=='ICE'?7:q.k=='O'?95:q.k=='Cl'?85:65,f=1+(z/v-1)*Math.min(1,dt);q.vx*=f;q.vy*=f}
   const rate={c:S.ice?.8:5,b:8,a:5};
-  for(const k in rate){S.acc[k]+=rate[k]*S.sun*dt*W/900;while(S.acc[k]>=1){S.acc[k]--;S.ph.push({k,x:rnd()*W,y:-10,v:(rnd()-.5)*30})}}
+  for(const k in rate){S.acc[k]+=rate[k]*S.sun*dt*W/900/z;while(S.acc[k]>=1){S.acc[k]--;S.ph.push({k,x:rnd()*W,y:-10,v:(rnd()-.5)*30})}}
   for(const f of S.ph){f.y+=300*dt;f.x+=f.v*dt;
-   for(const q of S.p)if(!q.dead&&Math.abs(q.y-f.y)<20&&hit(f,q)){f.dead=1;break}
+   for(const q of S.p)if(!q.dead&&Math.abs(q.y-f.y)<20*z&&hit(f,q)){f.dead=1;break}
    if(!f.dead&&f.y>S.G){f.dead=1;f.g=1}
    if(f.dead&&f.k=='b'){S.uvb.push(f.g?1:0);if(S.uvb.length>80)S.uvb.shift()}}
   S.p=S.p.filter(q=>!q.dead);S.ph=S.ph.filter(f=>!f.dead);S.ev=S.ev.filter(e=>S.t-e.t<1.6)};
  S.trans=()=>S.uvb.length?S.uvb.reduce((a,b)=>a+b,0)/S.uvb.length:0;
  return S}
 const EXP=[
- {n:'Natürliches Gleichgewicht',set:{O2:75,O3:42},q:'Es wird ständig Ozon gebildet und zerstört. Verschwindet es irgendwann oder pendelt sich die Menge ein?',o:'Achte auf die blaue Kurve und darauf, welche Photonen es bis zum Boden schaffen.',x:'Die Ozonmenge schwankt um einen festen Wert. Bildung und Abbau laufen gleich schnell, das ist ein dynamisches Gleichgewicht. UV-C wird fast vollständig abgefangen, ein Teil des UV-B kommt durch, UV-A fast ganz.'},
- {n:'Es wird Nacht',set:{O2:75,O3:42},sun:0,q:'Ohne Sonne entsteht kein neues Ozon. Wie viel Ozon bleibt übrig?',o:'Schalte die Sonne danach über den Regler langsam wieder ein. Achte auf die freien O-Atome.',x:'Ohne UV gibt es weder Bildung noch Spaltung. Die letzten O-Atome reagieren sofort, danach bleibt die Ozonmenge fast konstant. Deshalb verschwindet die Ozonschicht nicht jede Nacht.'},
- {n:'FCKW gelangt hinein',set:{O2:75,O3:42,CFC:6},q:'Nur sechs FCKW-Moleküle kommen zu über hundert anderen Teilchen. Können sie viel ausrichten?',o:'Klicke auf ein Chlor-Atom (grün) und verfolge es. Wie oft wechselt es zwischen Cl• und ClO•?',x:'Jedes Chlor-Atom kommt nach zwei Schritten unverändert zurück. Es wirkt als Katalysator und zerstört ein Ozon nach dem anderen. Weniger Ozon heißt: mehr UV-B am Boden.'},
- {n:'Chlor wird abgefangen',set:{O2:75,O3:36,Cl:4,CH4:7,NO2:7},q:'Vier Chlor-Atome sind schon frei. Was bewirken Methan und Stickstoffdioxid?',o:'Beobachte die Zahl der aktiven Chlor-Teilchen und suche HCl und ClONO2 im Bild.',x:'Methan und NO2 binden das Chlor in HCl und ClONO2. Diese Reservoirstoffe greifen Ozon nicht an, deshalb erholt sich das Ozon. Schalte jetzt die polaren Eiswolken ein und beobachte, was mit dem geparkten Chlor geschieht.'},
- {n:'Ozonloch im Polarfrühling',set:{O2:75,O3:42,HCl:8,ClONO2:8},ice:1,q:'Am Anfang gibt es kein aktives Chlor, nur Reservoirstoffe. Warum bricht das Ozon trotzdem ein?',o:'Verfolge HCl und ClONO2, wenn sie auf die Eiskristalle treffen.',x:'Auf den Eiskristallen bildet sich Cl2. Licht spaltet es in Chlor-Radikale. Weil die Sonne am Pol tief steht, ist kaum UV-C da, das neues Ozon bilden könnte. Über das ClO-Dimer läuft der Abbau auch ohne freie O-Atome. Im späten Frühling erwärmt sich die Luft, die Wolken verschwinden und das Loch füllt sich wieder.'}
+ {n:'Natürliches Gleichgewicht',s1:{set:{O2:36,O3:20},q:'Die Sonne spaltet ständig Ozon-Moleküle. Ist das Ozon irgendwann aufgebraucht?',o:'Achte auf die Zahl der Ozon-Moleküle und darauf, wie viele Strahlen den Boden erreichen.',x:'Ozon zerfällt, wenn es UV-Strahlung abfängt, bildet sich aber gleich wieder neu. Deshalb bleibt ungefähr gleich viel Ozon übrig. Es schützt uns wie eine Sonnencreme für die ganze Erde.'},set:{O2:75,O3:42},q:'Es wird ständig Ozon gebildet und zerstört. Verschwindet es irgendwann oder pendelt sich die Menge ein?',o:'Achte auf die blaue Kurve und darauf, welche Photonen es bis zum Boden schaffen.',x:'Die Ozonmenge schwankt um einen festen Wert. Bildung und Abbau laufen gleich schnell, das ist ein dynamisches Gleichgewicht. UV-C wird fast vollständig abgefangen, ein Teil des UV-B kommt durch, UV-A fast ganz.'},
+ {n:'Es wird Nacht',s1:{set:{O2:36,O3:20},q:'Ohne Sonne entsteht kein neues Ozon. Verschwindet die Ozonschicht jede Nacht?',o:'Warte kurz ab. Schalte dann mit dem Regler die Sonne wieder ein.',x:'Ohne UV-Strahlung wird kein Ozon gebildet, aber auch keines gespalten. Deshalb bleibt die Ozonmenge in der Nacht fast gleich.'},set:{O2:75,O3:42},sun:0,q:'Ohne Sonne entsteht kein neues Ozon. Wie viel Ozon bleibt übrig?',o:'Schalte die Sonne danach über den Regler langsam wieder ein. Achte auf die freien O-Atome.',x:'Ohne UV gibt es weder Bildung noch Spaltung. Die letzten O-Atome reagieren sofort, danach bleibt die Ozonmenge fast konstant. Deshalb verschwindet die Ozonschicht nicht jede Nacht.'},
+ {n:'FCKW gelangt hinein',s1:{set:{O2:36,O3:20,CFC:3},q:'Nur drei FCKW-Moleküle kommen dazu. Können sie der Ozonschicht schaden?',o:'Klicke auf ein grünes Chlor-Atom und verfolge es. Was passiert mit dem Ozon?',x:'Die UV-Strahlung löst Chlor-Atome aus dem FCKW. Jedes Chlor-Atom zerstört ein Ozon-Molekül, wird wieder frei und zerstört das nächste. Weniger Ozon heißt: Mehr UV-Strahlung kommt am Boden an.'},set:{O2:75,O3:42,CFC:6},q:'Nur sechs FCKW-Moleküle kommen zu über hundert anderen Teilchen. Können sie viel ausrichten?',o:'Klicke auf ein Chlor-Atom (grün) und verfolge es. Wie oft wechselt es zwischen Cl• und ClO•?',x:'Jedes Chlor-Atom kommt nach zwei Schritten unverändert zurück. Es wirkt als Katalysator und zerstört ein Ozon nach dem anderen. Weniger Ozon heißt: mehr UV-B am Boden.'},
+ {n:'Chlor wird abgefangen',min:3,set:{O2:75,O3:36,Cl:4,CH4:7,NO2:7},q:'Vier Chlor-Atome sind schon frei. Was bewirken Methan und Stickstoffdioxid?',o:'Beobachte die Zahl der aktiven Chlor-Teilchen und suche HCl und ClONO2 im Bild.',x:'Methan und NO2 binden das Chlor in HCl und ClONO2. Diese Reservoirstoffe greifen Ozon nicht an, deshalb erholt sich das Ozon. Schalte jetzt die polaren Eiswolken ein und beobachte, was mit dem geparkten Chlor geschieht.'},
+ {n:'Ozonloch im Polarfrühling',min:2,s2:{q:'Am Anfang steckt alles Chlor in den Reservoirstoffen HCl und ClONO2. Sie greifen Ozon nicht an. Warum bricht das Ozon trotzdem ein?',x:'Auf den Eiskristallen bildet sich aus den Reservoirstoffen Cl2. Licht spaltet es in Chlor-Radikale, die Ozon zerstören. Zwei ClO-Radikale können sich auch zu ClOOCl verbinden, das im Licht wieder Chlor freigibt. Im späten Frühling erwärmt sich die Luft, die Wolken verschwinden und das Loch füllt sich wieder.'},set:{O2:75,O3:42,HCl:8,ClONO2:8},ice:1,q:'Am Anfang gibt es kein aktives Chlor, nur Reservoirstoffe. Warum bricht das Ozon trotzdem ein?',o:'Verfolge HCl und ClONO2, wenn sie auf die Eiskristalle treffen.',x:'Auf den Eiskristallen bildet sich Cl2. Licht spaltet es in Chlor-Radikale. Weil die Sonne am Pol tief steht, ist kaum UV-C da, das neues Ozon bilden könnte. Über das ClO-Dimer läuft der Abbau auch ohne freie O-Atome. Im späten Frühling erwärmt sich die Luft, die Wolken verschwinden und das Loch füllt sich wieder.'}
 ];
 function load(S,e){for(const k in e.set)for(let i=0;i<e.set[k];i++)S.add(k);S.sun=e.sun??1;if(e.ice)S.setIce(true);return S}
 function uvFactor(o){return Math.pow(o/100,-1.2)}
@@ -370,13 +383,22 @@ const BD=[
  {k:'Cl2',n:'Cl2',b:'Cl–Cl',e:243,m:492,r:'zwei Cl-Radikale entstehen'}];
 //#end
 
+/* ---------- Schwierigkeitsstufe: 1 Einfach, 2 Mittel, 3 Profi (Adresse: ?stufe=einfach) ---------- */
+const LN=['einfach','mittel','profi'],LT=['Das Wichtigste über Ozon und FCKW, mit wenigen Teilchen.','Kettenreaktion, Ozonloch und Photonen-Labor mit Elektronen und Radikalen.','Alles: auch Reservoirstoffe, Dimer-Zyklus und Messdaten.'];
+let lvl=LN.indexOf((/[?&]stufe=(\w+)/.exec(location.search)||[])[1])+1||2;
+const pick=(o,k)=>lvl<3&&o[k+lvl]!=null?o[k+lvl]:o[k],minA=o=>o.min?` data-min="${o.min}"`:'';
+// Einfach: Gleichungen ohne Radikalpunkte und Stoßpartner
+const eq=s=>lvl>1?s:s.replace(/•/g,'').replace('hν','UV-Licht').replace(/ \+ M(?= |$)/g,'');
+const N1={CFC:'FCKW (Dichlordifluormethan)',CF2Cl:'Rest des FCKW-Moleküls',Cl:'Chlor-Atom',ClO:'Chlormonoxid'},name=k=>lvl<2&&N1[k]||M[k].n;
+const W1={o2:'Sauerstoff wird gespalten',make:'Ozon entsteht',o3:'Ozon fängt UV ab',lose:'Ozon zerfällt',cfc:'Chlor wird frei',kill:'Chlor zerstört Ozon',back:'Chlor ist wieder frei'};
+
 /* ---------- Formeln als HTML und SVG ---------- */
 const fx=s=>s.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
 const COL={O:['#e5352b','#fff'],Cl:['#2f9e44','#fff'],F:['#a5e3d8','#10213f'],C:['#3c4759','#fff'],N:['#2e5fd0','#fff'],H:['#f2f4f7','#10213f'],M:['#b9c3d0','#10213f']};
 const AR={O:15,Cl:17,F:15,C:15,N:15,H:12,M:20};
 function edges(m,i){const a=m.a[i];if(a[4])return a[4];if(!a[3])return[];const b=m.b.find(b=>b[0]==i||b[1]==i),o=m.a[b[0]==i?b[1]:b[0]];
  const an=Math.atan2(o[2]-a[2],o[1]-a[1])*180/Math.PI,n=a[3].length;return n==3?[an+90,an+180,an+270]:n==2?[an+120,an+240]:[an+180]}
-function electrons(m,i,x,y){const a=m.a[i],r=AR[a[0]]+7;let s='';edges(m,i).forEach((g,j)=>{const t=g*Math.PI/180,cx=x+Math.cos(t)*r,cy=y+Math.sin(t)*r;
+function electrons(m,i,x,y){if(lvl<2)return'';const a=m.a[i],r=AR[a[0]]+7;let s='';edges(m,i).forEach((g,j)=>{const t=g*Math.PI/180,cx=x+Math.cos(t)*r,cy=y+Math.sin(t)*r;
   if(a[3][j]=='p'){const u=-Math.sin(t)*9,v=Math.cos(t)*9;s+=`<line x1="${cx-u}" y1="${cy-v}" x2="${cx+u}" y2="${cy+v}" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>`}
   else s+=`<circle cx="${cx+Math.cos(t)*2}" cy="${cy+Math.sin(t)*2}" r="4" fill="var(--hot)"/>`});
  if(a[5]){const g=(a[0]=='N'&&a[3]=='e'?120:a[0]=='N'?100:i==1?325:a[2]>20?0:75)*Math.PI/180,c=r+9;s+=`<text x="${x+Math.cos(g)*c}" y="${y+Math.sin(g)*c+6}" text-anchor="middle" font-size="19" font-weight="700">${a[5]}</text>`}
@@ -392,8 +414,8 @@ const BR={O:37,Cl:47,F:34,C:40,N:37,H:25,M:45};
 const mix=(h,t,k)=>'rgb('+[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16);return Math.round(v+(t-v)*k)}).join()+')';
 // Delokalisierte Bindungen: im Modell beide gleich gezeichnet
 const halfB={O3:[0,1],O3b:[0,1],NO2:[0,1],ClONO2:[2,3],HNO3:[2,3]};
-const pic=(k,vb)=>mode3?`<canvas class="m3" data-m="${k}" tabindex="0" role="img" aria-label="Drehbares 3D-Modell ${M[k].n}, ${GEO[k].t||'einzelnes Atom'}. Pfeiltasten drehen."></canvas>`:`<svg viewBox="${vb}" role="img" aria-label="Strukturformel ${M[k].n}">${draw(k)}</svg>`;
-const geoText=k=>mode3&&GEO[k].t?`<p class="geo">${GEO[k].t}${GEO[k].q?'':' (idealisiertes Modell)'}</p>`:'';
+const pic=(k,vb)=>mode3?`<canvas class="m3" data-m="${k}" tabindex="0" role="img" aria-label="Drehbares 3D-Modell ${name(k)}, ${GEO[k].t||'einzelnes Atom'}. Pfeiltasten drehen."></canvas>`:`<svg viewBox="${vb}" role="img" aria-label="Strukturformel ${name(k)}">${draw(k)}</svg>`;
+const geoText=k=>mode3&&lvl>1&&GEO[k].t?`<p class="geo">${GEO[k].t}${GEO[k].q?'':' (idealisiertes Modell)'}</p>`:'';
 function draw3(v){const k=v.dataset.m,w=v.clientWidth,h=v.clientHeight;if(!w||!h)return;const d=Math.min(2,devicePixelRatio||1);if(v.width!=Math.round(w*d)||v.height!=Math.round(h*d)){v.width=Math.round(w*d);v.height=Math.round(h*d)}
  const x=v.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);const m=M[k],q=R0(k),P0=GEO[k].p,n=P0.length,mid=[0,1,2].map(i=>(Math.min(...P0.map(p=>p[i]))+Math.max(...P0.map(p=>p[i])))/2);
  const cy=Math.cos(q.y),sy=Math.sin(q.y),cx=Math.cos(q.x),sx=Math.sin(q.x),turn=p=>{const a=p[0]*cy+p[2]*sy,z=p[2]*cy-p[0]*sy;return[a,p[1]*cx-z*sx,p[1]*sx+z*cx]};
@@ -417,9 +439,9 @@ $('spin').onclick=()=>{spin=!spin;if(spin)for(const k in rot)rot[k].stop=0;$('sp
 /* ---------- Simulator: Anzeige ---------- */
 const cv=$('cv'),c=cv.getContext('2d');let S,cur=0,run=!still,vis=true,sel=null,hist=[],lastH=-1,scale=1,labels=true;
 const mini={CFC:.33,CF2Cl:.33,ClONO2:.36,ClOOCl:.36};
-function start(i){cur=i;const nar=$('stage').clientWidth<560;S=load(makeSim(nar?560:900,nar?800:580),EXP[i]);sel=null;hist=[];lastH=-1;
+function start(i){cur=i;const nar=$('stage').clientWidth<560;e=lvl<2?{...EXP[i],...EXP[i].s1}:lvl<3?{...EXP[i],...EXP[i].s2}:EXP[i];S=load(lvl<2?makeSim(nar?400:640,nar?571:412,Math.random,1.4):makeSim(nar?560:900,nar?800:580),e);sel=null;hist=[];lastH=-1;
  $('sun').value=S.sun*100;$('ice').setAttribute('aria-pressed',S.ice);size();sync();ui();inspect();
- [...$('exps').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));const e=EXP[i];
+ [...$('exps').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));
  $('task').innerHTML=`<h3>${e.n}</h3><p><strong>Vermute:</strong> ${fx(e.q)}</p><p><strong>Beobachte:</strong> ${fx(e.o)}</p><details><summary>Erklärung anzeigen</summary><p>${fx(e.x)}</p></details>`}
 function size(){const w=$('stage').clientWidth,d=Math.min(2,devicePixelRatio||1);scale=w/S.W;cv.width=w*d;cv.height=S.H*scale*d;cv.style.height=S.H*scale+'px';c.setTransform(scale*d,0,0,scale*d,0,0);paint()}
 function sync(){$('sunO').textContent=$('sun').value+' %';$('speedO').textContent=fmt(+$('speed').value,2)+'×';$('play').textContent=run?'Pause':'Start'}
@@ -428,69 +450,69 @@ function paint(){const{W,H,G}=S,g=c.createLinearGradient(0,0,0,H);g.addColorStop
  const s=$('sun').value/100;if(s>0){const r=70+40*s,q=c.createRadialGradient(W*.86,0,10,W*.86,0,r*2);q.addColorStop(0,'#fff3b8');q.addColorStop(.32,'#ffd02e');q.addColorStop(.34,'#ffd02e55');q.addColorStop(1,'#ffd02e00');c.fillStyle=q;c.fillRect(W*.86-r*2,0,r*4,r*2)}
  c.fillStyle='#2c7a4f';c.beginPath();c.ellipse(W/2,H+150,W*.8,202,0,0,7);c.fill();c.fillStyle='#22633f';c.beginPath();c.ellipse(W*.2,H+80,W*.35,100,0,0,7);c.fill();
  c.fillStyle='#fff';c.font='600 15px system-ui';c.textAlign='left';c.fillText('Erdoberfläche',16,H-14);
- c.lineWidth=2.5;for(const f of S.ph){c.strokeStyle=PC[f.k];c.beginPath();for(let i=0;i<=24;i+=2){const x=f.x+Math.sin((f.y-i)*(f.k=='c'?.9:f.k=='b'?.6:.4))*4,y=f.y-i;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+ c.lineWidth=2.5;for(const f of S.ph){if(lvl<2&&f.k=='a')continue;c.strokeStyle=PC[f.k];c.beginPath();for(let i=0;i<=24;i+=2){const x=f.x+Math.sin((f.y-i)*(f.k=='c'?.9:f.k=='b'?.6:.4))*4,y=f.y-i;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
  for(const q of S.p){if(q.k=='ICE'){c.save();c.translate(q.x,q.y);c.rotate(q.a*.15);c.fillStyle='#eaf8ffcc';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();for(let i=0;i<6;i++)c.lineTo(Math.cos(i*1.047)*q.r,Math.sin(i*1.047)*q.r);c.closePath();c.fill();c.stroke();c.beginPath();for(let i=0;i<3;i++){const a=i*1.047;c.moveTo(Math.cos(a)*q.r*.7,Math.sin(a)*q.r*.7);c.lineTo(-Math.cos(a)*q.r*.7,-Math.sin(a)*q.r*.7)}c.strokeStyle='#8ccbe8';c.stroke();c.restore();c.textAlign='center';c.fillStyle='#10213f';c.font='700 13px system-ui';c.fillText(q.hold[0]?q.hold[0].replace('2','₂'):'Eis',q.x,q.y+5);continue}
   const m=M[q.k],z=mini[q.k]||.36,ca=Math.cos(q.a),sa=Math.sin(q.a);c.globalAlpha=(q.k=='CF2Cl'||q.k=='CH3')?Math.max(0,1-q.age/8):1;
   for(const a of m.a){const x=q.x+(a[1]*ca-a[2]*sa)*z,y=q.y+(a[1]*sa+a[2]*ca)*z,r=a[0]=='Cl'?10:a[0]=='H'?5:8;c.fillStyle=COL[a[0]][0];c.beginPath();c.arc(x,y,r,0,7);c.fill();c.lineWidth=q.k=='O3'?1.8:.8;c.strokeStyle=q.k=='O3'?'#fff':'#0a2060';c.stroke();
    c.fillStyle=COL[a[0]][1];c.font=`700 ${a[0]=='H'?8:10}px system-ui`;c.textAlign='center';c.fillText(a[0],x,y+3.6)}
   c.globalAlpha=1;if(sel&&sel.id==q.id){c.strokeStyle='#ffd02e';c.lineWidth=3;c.beginPath();c.arc(q.x,q.y,q.r+9,0,7);c.stroke()}}
- let n=0;for(const e of S.ev.slice(-7).reverse()){const a=1-(S.t-e.t)/1.6;c.strokeStyle=`rgba(255,208,46,${a})`;c.lineWidth=3;c.beginPath();c.arc(e.x,e.y,16+(1-a)*26,0,7);c.stroke();
-  if(labels&&n++<4&&a>.2){const s=(e.s||R[e.key].s).replace(/([A-Za-z])(\d)/g,(_,x,d)=>x+'₀₁₂₃₄'[d]);c.font='600 14px system-ui';const w=c.measureText(s).width/2+8,x=Math.max(w,Math.min(W-w,e.x)),y=Math.max(30,e.y-28-(1-a)*14);c.globalAlpha=Math.min(1,a*2);c.fillStyle='#fff';c.beginPath();if(c.roundRect)c.roundRect(x-w,y-15,2*w,21,10);else c.rect(x-w,y-15,2*w,21);c.fill();c.fillStyle='#10213f';c.textAlign='center';c.fillText(s,x,y);c.globalAlpha=1}}}
-$('tally').innerHTML=Object.keys(R).filter(k=>k!='doo').map(k=>`<li><button data-k="${k}"><span>${fx(R[k].s)}</span><b id="t-${k}">0</b></button></li>`).join('');
-const MIX=[{n:'O2',k:['O2'],s:8},{n:'Ozon O3',k:['O3'],s:5},{n:'FCKW CF2Cl2',k:['CFC'],s:2},{n:'Cl• und ClO•',k:['Cl','ClO'],s:2},{n:'Methan CH4',k:['CH4'],s:3},{n:'NO2',k:['NO2'],s:3}];
-$('mix').innerHTML=MIX.map((m,i)=>`<div><span>${fx(m.n)}</span><div><button data-m="${i}" data-d="-1" aria-label="${m.n} entnehmen">−</button><b id="mx${i}"></b><button data-m="${i}" data-d="1" aria-label="${m.n} einbringen">+</button></div></div>`).join('');
+ let n=0;const used=[];for(const e of S.ev.slice(-7).reverse()){const a=1-(S.t-e.t)/1.6;c.strokeStyle=`rgba(255,208,46,${a})`;c.lineWidth=3;c.beginPath();c.arc(e.x,e.y,16+(1-a)*26,0,7);c.stroke();
+  if(labels&&n++<4&&a>.2){const s=(lvl<2?W1[e.key]||'':e.s||R[e.key].s).replace(/([A-Za-z])(\d)/g,(_,x,d)=>x+'₀₁₂₃₄'[d]);c.font='600 14px system-ui';const w=c.measureText(s).width/2+8,x=Math.max(w,Math.min(W-w,e.x)),y=Math.max(30,e.y-28-(1-a)*14);if(used.some(u=>Math.abs(u[0]-x)<u[2]+w&&Math.abs(u[1]-y)<23))continue;used.push([x,y,w]);c.globalAlpha=Math.min(1,a*2);c.fillStyle='#fff';c.beginPath();if(c.roundRect)c.roundRect(x-w,y-15,2*w,21,10);else c.rect(x-w,y-15,2*w,21);c.fill();c.fillStyle='#10213f';c.textAlign='center';c.fillText(s,x,y);c.globalAlpha=1}}}
+$('tally').innerHTML=Object.keys(R).filter(k=>k!='doo').map(k=>`<li${/^(hcl|cln|dim|dph)$/.test(k)?' data-min="3"':''}><button data-k="${k}"><span>${fx(R[k].s)}</span><b id="t-${k}">0</b></button></li>`).join('');
+const MIX=[{n:'O2',k:['O2'],s:8,min:2},{n:'Ozon O3',k:['O3'],s:5,s1:3},{n:'FCKW CF2Cl2',k:['CFC'],s:2,s1:1},{n:'Cl• und ClO•',k:['Cl','ClO'],s:2,min:2},{n:'Methan CH4',k:['CH4'],s:3,min:3},{n:'NO2',k:['NO2'],s:3,min:3}];
+$('mix').innerHTML=MIX.map((m,i)=>`<div${minA(m)}><span>${fx(m.n)}</span><div><button data-m="${i}" data-d="-1" aria-label="${m.n} entnehmen">−</button><b id="mx${i}"></b><button data-m="${i}" data-d="1" aria-label="${m.n} einbringen">+</button></div></div>`).join('');
 const mark=()=>{lastH=S.t;hist.push([S.t,S.count('O3'),S.count('Cl')+S.count('ClO')]);if(hist.length>6000)hist=hist.filter((d,i)=>i%2==0||i==hist.length-1)};
-function ui(){MIX.forEach((m,i)=>{const n=m.k.reduce((s,k)=>s+S.count(k),0),[l,r]=$('mx'+i).parentNode.querySelectorAll('button');$('mx'+i).textContent=n;l.setAttribute('aria-disabled',!n);r.setAttribute('aria-disabled',S.p.length>=230)});
+function ui(){MIX.forEach((m,i)=>{const n=m.k.reduce((s,k)=>s+S.count(k),0),[l,r]=$('mx'+i).parentNode.querySelectorAll('button');$('mx'+i).textContent=n;l.setAttribute('aria-disabled',!n);r.setAttribute('aria-disabled',S.p.length>=(lvl<2?110:230))});
  $('nO3').textContent=S.count('O3');$('nUV').textContent=S.uvb.length<15?'…':fmt(S.trans()*100)+' %';$('nCl').textContent=S.count('Cl')+S.count('ClO');$('nK').textContent=S.best;
  for(const k in R)if($('t-'+k))$('t-'+k).textContent=S.tally[k]||0;drawHist()}
 let span=60;const clock=t=>Math.floor(t/60)+':'+String(Math.round(t%60)).padStart(2,'0');
 function drawHist(){const v=$('hist'),w=v.clientWidth||500,h=240,l=34,r=92,T=span||Math.max(60,S.t),t1=Math.max(T,S.t),t0=t1-T,D=hist.filter(d=>d[0]>=t0),z=D[D.length-1];
- let m=0;for(const d of D)m=Math.max(m,d[1],d[2]);const top=Math.max(80,Math.ceil(m/40)*40),X=t=>l+(t-t0)/T*(w-l-r),Y=n=>h-46-Math.min(n,top)/top*(h-64);
+ let m=0;for(const d of D)m=Math.max(m,d[1],d[2]);const top=Math.max(lvl<2?40:80,Math.ceil(m/40)*40),X=t=>l+(t-t0)/T*(w-l-r),Y=n=>h-46-Math.min(n,top)/top*(h-64);
  // Lange Zeiträume: Mittelwerte über feste Zeitabschnitte, höchstens etwa 300 Punkte
  const q=T/300,N=[];if(q<=.4)N.push(...D);else{let g=null;for(const d of D){const k=Math.floor(d[0]/q);if(!g||g.k!=k){g={k,n:0,s:[0,0,0]};N.push(g)}g.n++;for(let i=0;i<3;i++)g.s[i]+=d[i]}for(let i=0;i<N.length;i++)N[i]=N[i].s.map(x=>x/N[i].n);N.push(z||[0,0,0])}
  const P=i=>N.map(d=>X(d[0]).toFixed(1)+','+Y(d[i]).toFixed(1)).join(' ');let a=z?Y(z[1]):0,b=z?Y(z[2]):0;if(Math.abs(a-b)<18){if(a<=b)a=b-18;else b=a-18}
  const st=[15,30,60,120,180,300,600,1200,1800,3600,7200].find(s=>T/s<=(w<420?3.5:5))||Math.ceil(T/18000)*3600;let x='';for(let t=Math.ceil(t0/st)*st;t<=t1+.01;t+=st)x+=`<line x1="${X(t)}" x2="${X(t)}" y1="${Y(0)}" y2="${Y(0)+5}" stroke="var(--soft)"/><text x="${X(t)}" y="${h-26}" text-anchor="middle" font-size="13">${clock(t)}</text>`;
- v.setAttribute('viewBox',`0 0 ${w} ${h}`);v.innerHTML=[0,.25,.5,.75,1].map(f=>f*top).map(n=>`<line x1="${l}" x2="${w-r}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(n)+5}" text-anchor="end" font-size="13">${n}</text>`).join('')+x+`<text x="${l}" y="${h-5}" font-size="13">Teilchenzahl, Simulationszeit in min:s${run?'':' (Pause)'}</text>`+(z?`<polyline points="${P(1)}" fill="none" stroke="var(--o3)" stroke-width="3"/><polyline points="${P(2)}" fill="none" stroke="var(--clx)" stroke-width="3"/><text x="${X(z[0])+8}" y="${a+5}" font-size="14" font-weight="700">Ozon</text><text x="${X(z[0])+8}" y="${b+5}" font-size="14" font-weight="700">Cl•, ClO•</text>`:'')}
+ v.setAttribute('viewBox',`0 0 ${w} ${h}`);v.innerHTML=[0,.25,.5,.75,1].map(f=>f*top).map(n=>`<line x1="${l}" x2="${w-r}" y1="${Y(n)}" y2="${Y(n)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(n)+5}" text-anchor="end" font-size="13">${n}</text>`).join('')+x+`<text x="${l}" y="${h-5}" font-size="13">Teilchenzahl, Simulationszeit in min:s${run?'':' (Pause)'}</text>`+(z?`<polyline points="${P(1)}" fill="none" stroke="var(--o3)" stroke-width="3"/><polyline points="${P(2)}" fill="none" stroke="var(--clx)" stroke-width="3"/><text x="${X(z[0])+8}" y="${a+5}" font-size="14" font-weight="700">Ozon</text><text x="${X(z[0])+8}" y="${b+5}" font-size="14" font-weight="700">${lvl<2?'Chlor':'Cl•, ClO•'}</text>`:'')}
 const setSpan=t=>{span=t;[...$('span').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==t));if(S)drawHist()};$('span').onclick=e=>{const b=e.target.closest('button');if(b)setSpan(+b.dataset.t)};setSpan(60);
 function inspect(){const q=sel&&S.p.find(q=>q.id==sel.id),k=q?q.k:'O3';if(k=='ICE'){$('inspect').innerHTML='<p style="margin-top:10px">Eiskristall einer polaren Stratosphärenwolke. An seiner Oberfläche reagieren HCl und ClONO<sub>2</sub> miteinander.</p>';return}
- const n=q&&q.kills?` Dieses Chlor hat bisher ${q.kills} Ozon-Moleküle zerstört.`:'';$('inspect').innerHTML=`${pic(k,'-150 -80 300 160')}${geoText(k)}<p><strong>${M[k].n}, ${fx(M[k].f)}</strong>${n}${q?'':' (Beispiel, klicke im Simulator ein Teilchen an)'}</p>`}
+ const n=q&&q.kills?` Dieses Chlor hat bisher ${q.kills} Ozon-Moleküle zerstört.`:'';$('inspect').innerHTML=`${pic(k,'-150 -80 300 160')}${geoText(k)}<p><strong>${name(k)}, ${fx(eq(M[k].f))}</strong>${n}${q?'':' (Beispiel, klicke im Simulator ein Teilchen an)'}</p>`}
 cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/scale,y=(e.clientY-b.top)/scale;let d=34,h=null;for(const q of S.p){const z=Math.hypot(q.x-x,q.y-y);if(z<d){d=z;h=q}}sel=h;inspect();paint()});
 // Auswahl folgt dem Chlor-Atom durch die Reaktion
 function follow(b){if(!sel||S.p.some(q=>q.id==sel.id))return;const has=k=>/Cl|CFC/.test(k);if(has(b.k)){let d=80,h=null;for(const q of S.p)if(/Cl/.test(q.k)&&q.k!='CF2Cl'&&q.age<.2){const z=Math.hypot(q.x-b.x,q.y-b.y);if(z<d){d=z;h=q}}sel=h}else sel=null;inspect()}
 let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(run&&vis){let left=dt*$('speed').value;while(left>0){const h=Math.min(.02,left),b=sel&&S.p.find(q=>q.id==sel.id),o=b&&{k:b.k,x:b.x,y:b.y};S.step(h);if(o)follow(o);left-=h}
   paint();if(S.t-lastH>.4){mark();ui()}}
  if(rxRun){rxV+=dt/3.2;if(rxV>=1){rxV=1;rxRun=false}$('rxT').value=rxV*1000;drawRx()}anim3(dt);requestAnimationFrame(frame)}
-$('exps').innerHTML=EXP.map(e=>`<button>${e.n}</button>`).join('');[...$('exps').children].forEach((b,i)=>b.onclick=()=>{run=run||!still;start(i)});
+$('exps').innerHTML=EXP.map(e=>`<button${minA(e)}>${e.n}</button>`).join('');[...$('exps').children].forEach((b,i)=>b.onclick=()=>{run=run||!still;start(i)});
 $('play').onclick=()=>{run=!run;sync();drawHist()};$('reset').onclick=()=>start(cur);
 $('sun').oninput=()=>{S.sun=$('sun').value/100;sync();paint()};$('speed').oninput=sync;
 $('mix').onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-disabled')=='true')return;const m=MIX[b.dataset.m];
- if(b.dataset.d>0)for(let i=0;i<m.s;i++)S.add(m.k[0]);else S.take(m.k,m.s);
+ if(b.dataset.d>0)for(let i=0;i<pick(m,'s');i++)S.add(m.k[0]);else S.take(m.k,pick(m,'s'));
  if(sel&&!S.p.some(q=>q.id==sel.id)){sel=null;inspect()}mark();paint();ui()};
 $('ice').onclick=()=>{S.setIce(!S.ice);S.p=S.p.filter(q=>!q.dead);$('ice').setAttribute('aria-pressed',S.ice);paint()};
 $('labels').onclick=()=>{labels=!labels;$('labels').setAttribute('aria-pressed',labels);paint()};
-$('tally').onclick=e=>{const b=e.target.closest('button');if(b){const i=CH.findIndex(h=>h.r.includes(b.dataset.k));chapter(i,CH[i].r.indexOf(b.dataset.k));$('reaktionen').scrollIntoView()}};
+$('tally').onclick=e=>{const b=e.target.closest('button');if(b){const i=CH.findIndex((h,i)=>steps(i).includes(b.dataset.k));chapter(i,steps(i).indexOf(b.dataset.k));$('reaktionen').scrollIntoView()}};
 
 /* ---------- Reaktionswerkstatt ---------- */
-let ch=0,st=0,rxV=0,rxRun=false;
+let ch=0,st=0,rxV=0,rxRun=false;const steps=i=>pick(CH[i],'r'),side=l=>lvl<2?l.filter(k=>k!='M'):l;
 const ext=k=>{const x=M[k].a.map(a=>a[1]);return[Math.min(...x)-30,Math.max(...x)+30]};
 function place(list,W){const g=40,w=list.map(k=>{const e=ext(k);return e[1]-e[0]}),tot=w.reduce((a,b)=>a+b,0)+g*(list.length-1);let x=(W-tot)/2;const at=[],bo=[],plus=[];
  list.forEach((k,i)=>{const e=ext(k),o=x-e[0],base=at.length;M[k].a.forEach((a,j)=>at.push({k,j,e:a[0],x:o+a[1],y:130+a[2]}));M[k].b.forEach(b=>bo.push([b[0]+base,b[1]+base,b[2]]));x+=w[i];if(i<list.length-1)plus.push(x+g/2);x+=g});return{at,bo,plus,tot}}
 const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
-function drawRx(){const r=R[CH[ch].r[st]],W0=Math.max(place(r.L,0).tot,place(r.R,0).tot)+70,W=Math.max(W0,$('rx').clientWidth||700),A=place(r.L,W),Z=place(r.R,W),t=rxV,m=ease((t-.3)/.5),s=ease((t-.42)/.2),map=r.map||A.at.map((_,i)=>i);
+function drawRx(){const r=R[steps(ch)[st]],rL=side(r.L),rR=side(r.R),W0=Math.max(place(rL,0).tot,place(rR,0).tot)+70,W=Math.max(W0,$('rx').clientWidth||700),A=place(rL,W),Z=place(rR,W),t=rxV,m=ease((t-.3)/.5),s=ease((t-.42)/.2),map=r.map||A.at.map((_,i)=>i);
  const pos=A.at.map((a,i)=>{const b=Z.at[map[i]];return[a.x+(b.x-a.x)*m,a.y+(b.y-a.y)*m]}),back=[];map.forEach((v,i)=>back[v]=i);
  let h='';const pl=(P,o)=>o>0?P.plus.map(x=>`<text x="${x}" y="137" text-anchor="middle" font-size="26" opacity="${o}">+</text>`).join(''):'';
  h+=pl(A,1-ease(t/.35))+pl(Z,ease((t-.75)/.2));
  h+=`<g opacity="${1-s}">${A.bo.map(b=>bond(pos[b[0]],pos[b[1]],b[2])).join('')}${A.at.map((a,i)=>electrons(M[a.k],a.j,...pos[i])).join('')}</g><g opacity="${s}">${Z.bo.map(b=>bond(pos[back[b[0]]],pos[back[b[1]]],b[2])).join('')}${Z.at.map((a,i)=>electrons(M[a.k],a.j,...pos[back[i]])).join('')}</g>`;
  h+=A.at.map((a,i)=>atom(a.e,...pos[i])).join('');
- if(r.uv){const q=ease(t/.34),cx=W/2,ex=cx-150+q*140,ey=48+q*48;if(t<.42){let d='';for(let i=0;i<=60;i+=2){const n=Math.sin(i*.6)*6,x=ex-i*.84-n*.53,y=ey-i*.53+n*.84;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}h+=`<path d="${d}" fill="none" stroke="var(--hot)" stroke-width="4" stroke-linecap="round"/><text x="${ex+14}" y="${Math.max(24,ey-16)}" font-size="17" font-weight="700" style="fill:var(--hot)">hν</text>`}}
+ if(r.uv){const q=ease(t/.34),cx=W/2,ex=cx-150+q*140,ey=48+q*48;if(t<.42){let d='';for(let i=0;i<=60;i+=2){const n=Math.sin(i*.6)*6,x=ex-i*.84-n*.53,y=ey-i*.53+n*.84;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}h+=`<path d="${d}" fill="none" stroke="var(--hot)" stroke-width="4" stroke-linecap="round"/><text x="${ex+14}" y="${Math.max(24,ey-16)}" font-size="17" font-weight="700" style="fill:var(--hot)">${lvl<2?'UV':'hν'}</text>`}}
  h+=`<text x="16" y="248" font-size="15">${t<.3?'Ausgangsstoffe':t<.8?'Bindungen ändern sich':'Produkte'}</text>`;
  if(!r.uv&&t>.45&&t<.7)h+=`<circle cx="${W/2}" cy="130" r="${30+(t-.45)*260}" fill="none" stroke="var(--sun)" stroke-width="5" opacity="${1-(t-.45)*4}"/>`;
  $('rx').setAttribute('viewBox',`0 0 ${W} 260`);$('rx').innerHTML=h}
-function chapter(i,s=0){ch=i;[...$('chaps').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));const h=CH[i];$('chapText').innerHTML=fx(h.x);$('steps').innerHTML=h.r.map((k,j)=>`<button>${j+1}. ${R[k].t}</button>`).join('');[...$('steps').children].forEach((b,j)=>b.onclick=()=>step(j));
- $('net').innerHTML=`<div class="eq">${fx(h.net)}</div><p style="margin-top:8px">${fx(h.nx)}</p>`;step(s)}
-function step(j){st=j;const r=R[CH[ch].r[j]];[...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==j));$('rxEq').innerHTML=fx(r.s);
- $('rxFacts').innerHTML=`<span>Reaktionsenthalpie: <b>${r.h} kJ/mol</b></span>${r.w?`<span>Licht: <b>${r.w}</b></span>`:''}${r.w0?`<span>Bedingung: <b>${r.w0}</b></span>`:''}`;$('rxText').innerHTML=fx(r.x);rxV=0;$('rxT').value=0;rxRun=!still;drawRx()}
-$('chaps').innerHTML=CH.map(h=>`<button>${h.n}</button>`).join('');[...$('chaps').children].forEach((b,i)=>b.onclick=()=>chapter(i));
+function chapter(i,s=0){ch=i;[...$('chaps').children].forEach((b,j)=>b.setAttribute('aria-pressed',i==j));const h=CH[i];$('chapText').innerHTML=fx(pick(h,'x'));$('steps').innerHTML=steps(i).map((k,j)=>`<button>${j+1}. ${lvl<2&&W1[k]||R[k].t}</button>`).join('');[...$('steps').children].forEach((b,j)=>b.onclick=()=>step(j));
+ $('net').innerHTML=`<div class="eq">${fx(pick(h,'net'))}</div><p style="margin-top:8px">${fx(pick(h,'nx'))}</p>`;step(s)}
+function step(j){st=j;const r=R[steps(ch)[j]];[...$('steps').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==j));$('rxEq').innerHTML=fx(eq(r.s));
+ $('rxFacts').innerHTML=`<span>Reaktionsenthalpie: <b>${r.h} kJ/mol</b></span>${r.w?`<span>Licht: <b>${r.w}</b></span>`:''}${r.w0?`<span>Bedingung: <b>${r.w0}</b></span>`:''}`;$('rxText').innerHTML=fx(pick(r,'x'));rxV=0;$('rxT').value=0;rxRun=!still;drawRx()}
+$('chaps').innerHTML=CH.map(h=>`<button${minA(h)}>${h.n}</button>`).join('');[...$('chaps').children].forEach((b,i)=>b.onclick=()=>chapter(i));
 $('rxT').oninput=()=>{rxRun=false;rxV=$('rxT').value/1000;drawRx()};$('rxPlay').onclick=()=>{rxV=0;rxRun=true};
 
 /* ---------- Photonen-Labor ---------- */
@@ -517,8 +539,9 @@ $('spec').innerHTML=`<defs><linearGradient id="vis">${['#6a2bd9','#1f5fe0','#12a
 
 /* ---------- Moleküle ---------- */
 function meso(){$('meso').innerHTML=pic(mes&&!mode3?'O3b':'O3','-140 -75 280 150')+geoText('O3')}$('mesoB').onclick=()=>{mes^=1;meso()};
-function mols(){$('mols').innerHTML=[['O2','Zwei Atome, Doppelbindung. Macht 21 % der Luft aus. Genau genommen hat O2 zwei ungepaarte Elektronen, das zeigt die einfache Lewis-Formel nicht.'],['O','Ein einzelnes Atom mit zwei ungepaarten Elektronen. Reagiert fast sofort weiter.'],['R11','FCKW. ODP 1, GWP 6 410, Lebensdauer etwa 52 Jahre. Früher in Schaumstoffen und Spraydosen.'],['CFC','FCKW. ODP 0,75, GWP 12 500, Lebensdauer etwa 102 Jahre. Früher in Kühlschränken und Spraydosen.'],['Cl','Sieben Außenelektronen, eines davon ungepaart. Der eigentliche Ozonkiller.'],['ClO','Zwischenprodukt der Kettenreaktion. Hohe ClO-Werte über der Antarktis bewiesen 1987 die Rolle des Chlors.'],['HCl','Reservoirstoff. Parkt Chlor, ohne Ozon anzugreifen. Gut wasserlöslich.'],['ClONO2','Reservoirstoff aus ClO• und NO2. Wird auf Eiskristallen wieder aktiviert.'],['ClOOCl','Schlüsselstoff im Ozonloch. Entsteht nur bei großer Kälte und viel ClO.'],['R22','H-FCKW, Übergangslösung. ODP 0,038, GWP 1 910, Lebensdauer etwa 12 Jahre. Das H-Atom macht das Molekül schon in Bodennähe angreifbar.'],['R134','FKW ohne Chlor. ODP 0, aber GWP 1 470, Lebensdauer etwa 14 Jahre. Schont das Ozon, heizt aber das Klima auf.'],['R290','Reiner Kohlenwasserstoff. ODP 0, GWP sehr klein. Heute in vielen Kühlschränken und Wärmepumpen (ähnlich: Isobutan). Nachteil: brennbar.']]
- .map(([k,t])=>{const x=k=='R290'||k=='R134'?135:110;return`<div>${pic(k,`${-x} -82 ${2*x} 164`)}${geoText(k)}<h3>${M[k].n}</h3><p><strong>${fx(M[k].f)}</strong>. ${t.replace(/(O|NO)2/g,'$1<sub>2</sub>')}</p></div>`}).join('')}
+const MS={O2:'Der normale Sauerstoff in der Luft. Zwei Atome, verbunden durch eine Doppelbindung.',O3:'Drei Sauerstoff-Atome. Fängt in der Stratosphäre gefährliche UV-Strahlung ab.',CFC:'Ein FCKW. Früher in Kühlschränken und Spraydosen. Hält sich etwa 100 Jahre in der Luft.',Cl:'Wird durch UV-Strahlung aus FCKW frei und zerstört Ozon.',ClO:'Entsteht, wenn Chlor ein Ozon-Molekül zerstört. Gibt das Chlor-Atom wieder frei.',R290:'Ein Ersatzstoff für FCKW in Kühlschränken. Enthält kein Chlor und schadet dem Ozon nicht. Nachteil: brennbar.'},M3=['R11','ClOOCl','R22'];
+function mols(){$('mols').innerHTML=(lvl<2?Object.entries(MS):[['O2','Zwei Atome, Doppelbindung. Macht 21 % der Luft aus. Genau genommen hat O2 zwei ungepaarte Elektronen, das zeigt die einfache Lewis-Formel nicht.'],['O','Ein einzelnes Atom mit zwei ungepaarten Elektronen. Reagiert fast sofort weiter.'],['R11','FCKW. ODP 1, GWP 6 410, Lebensdauer etwa 52 Jahre. Früher in Schaumstoffen und Spraydosen.'],['CFC','FCKW. ODP 0,75, GWP 12 500, Lebensdauer etwa 102 Jahre. Früher in Kühlschränken und Spraydosen.'],['Cl','Sieben Außenelektronen, eines davon ungepaart. Der eigentliche Ozonkiller.'],['ClO','Zwischenprodukt der Kettenreaktion. Hohe ClO-Werte über der Antarktis bewiesen 1987 die Rolle des Chlors.'],['HCl','Reservoirstoff. Parkt Chlor, ohne Ozon anzugreifen. Gut wasserlöslich.'],['ClONO2','Reservoirstoff aus ClO• und NO2. Wird auf Eiskristallen wieder aktiviert.'],['ClOOCl','Schlüsselstoff im Ozonloch. Entsteht nur bei großer Kälte und viel ClO.'],['R22','H-FCKW, Übergangslösung. ODP 0,038, GWP 1 910, Lebensdauer etwa 12 Jahre. Das H-Atom macht das Molekül schon in Bodennähe angreifbar.'],['R134','FKW ohne Chlor. ODP 0, aber GWP 1 470, Lebensdauer etwa 14 Jahre. Schont das Ozon, heizt aber das Klima auf.'],['R290','Reiner Kohlenwasserstoff. ODP 0, GWP sehr klein. Heute in vielen Kühlschränken und Wärmepumpen (ähnlich: Isobutan). Nachteil: brennbar.']].filter(m=>lvl>2||!M3.includes(m[0])))
+ .map(([k,t])=>{const x=k=='R290'||k=='R134'?135:110;return`<div>${pic(k,`${-x} -82 ${2*x} 164`)}${geoText(k)}<h3>${name(k)}</h3><p><strong>${fx(eq(M[k].f))}</strong>. ${t.replace(/(O|NO)2/g,'$1<sub>2</sub>')}</p></div>`}).join('')}
 
 /* ---------- Zeitreise ---------- */
 const DA=[[1960,100],[1980,100],[1988,97.5],[1993,95],[2000,96.5],[2010,97.5],[2022,97.5],[2040,100],[2065,100]],DB=[[1960,100],[1980,100],[1988,97.5],[2000,93.5],[2010,89],[2020,83],[2040,66],[2055,47],[2065,33]];
@@ -541,23 +564,36 @@ $('year').oninput=time;$('scA').onclick=()=>{sc=0;time()};$('scB').onclick=()=>{
 
 /* ---------- Quiz ---------- */
 const Q=[
- ['Warum kann UV-A-Licht (350 nm) kein O2-Molekül spalten?',['Ein Photon trägt zu wenig Energie für die Doppelbindung','UV-A erreicht die Stratosphäre nicht','O2 hat keine Elektronen, die Licht aufnehmen'],0,'Bei 350 nm trägt ein Mol Photonen rund 342 kJ. Für die O=O-Bindung sind 498 kJ/mol nötig, also λ < 242 nm.'],
- ['Wozu braucht die Ozonbildung einen Stoßpartner M?',['M liefert das dritte Sauerstoff-Atom','M nimmt die frei werdende Energie auf','M absorbiert das UV-Licht'],1,'Ohne M würde die Energie im neuen Ozon-Molekül bleiben und es gleich wieder zerfallen lassen.'],
- ['Welche Bindung bricht in CF2Cl2 durch UV-C zuerst?',['C–F','F–Cl','C–Cl'],2,'C–Cl ist mit etwa 340 kJ/mol deutlich schwächer als C–F (etwa 490 kJ/mol). Eine F–Cl-Bindung gibt es im Molekül nicht.'],
- ['Ein Photon mit 300 nm hat genug Energie für die C–Cl-Bindung. Warum spaltet es CF2Cl2 trotzdem nicht?',['CF2Cl2 absorbiert Licht dieser Wellenlänge praktisch nicht','Die C–F-Bindung muss immer zuerst brechen','Photonen können nur Sauerstoff spalten'],0,'Ausreichende Energie genügt nicht. Das Molekül muss das Photon auch aufnehmen, und das tut CF2Cl2 erst im UV-C.'],
- ['Ergänze: Cl• + O3 → ? + O2',['ClO•','ClO2','Cl2O'],0,'Links stehen ein Cl und drei O. Rechts sind zwei O schon in O2 enthalten, also bleibt ClO•.'],
- ['Warum ist Chlor beim Ozonabbau ein Katalysator?',['Es liefert die Energie für die Reaktion','Es wird im zweiten Schritt unverändert zurückgebildet','Es reagiert nur einmal, aber sehr schnell'],1,'Cl• wird in Schritt 1 gebunden und in Schritt 2 wieder frei. In der Gesamtgleichung O3 + O → 2 O2 kommt es nicht vor.'],
- ['Wodurch entsteht das Ozonloch gerade im antarktischen Frühling?',['Dort werden die meisten FCKW freigesetzt','Im Frühling ist die Antarktis am wärmsten','Auf Eiswolken bildet sich im Winter Cl2, das die Frühlingssonne spaltet'],2,'Die Eiswolken aktivieren im Winter das geparkte Chlor. Das erste Licht löst dann den schnellen Abbau aus.'],
- ['Wie viele freie Elektronenpaare hat ein Ozon-Molekül in einer Grenzformel?',['6','4','9'],0,'18 Außenelektronen sind 9 Paare. 3 Paare stecken in den Bindungen, 6 bleiben frei: 2 + 1 + 3.'],
- ['Warum dauert die Erholung trotz Verbot bis nach 2040?',['Ozon entsteht nur alle paar Jahre','FCKW bleiben 50 bis 100 Jahre in der Atmosphäre','Das Verbot gilt nur in Europa'],1,'Die vor Jahrzehnten freigesetzten FCKW geben weiterhin Chlor ab und werden nur langsam weniger.'],
- ['Ein Kühlmittel hat ODP 0 und GWP 1 470. Was bedeutet das?',['Es schadet weder Ozon noch Klima','Es schadet dem Ozon, aber nicht dem Klima','Es schadet dem Klima, aber nicht dem Ozon'],2,'R-134a enthält kein Chlor und lässt das Ozon in Ruhe. Als Treibhausgas wirkt 1 kg davon aber wie 1 470 kg CO2.']];
+ ['Wovor schützt uns die Ozonschicht?',['Vor Kälte aus dem Weltall','Vor gefährlicher UV-Strahlung','Vor saurem Regen'],1,'Ozon fängt fast die gesamte UV-C-Strahlung und den größten Teil der UV-B-Strahlung ab.','1'],
+ ['Aus welchen Atomen besteht ein Ozon-Molekül?',['Aus drei Sauerstoff-Atomen','Aus zwei Sauerstoff-Atomen','Aus Sauerstoff und Chlor'],0,'Die Formel ist O3. Normaler Sauerstoff in der Luft ist O2.','1'],
+ ['Welches Atom aus dem FCKW zerstört das Ozon?',['Fluor','Kohlenstoff','Chlor'],2,'UV-C-Strahlung spaltet ein Chlor-Atom ab. Es greift dann die Ozon-Moleküle an.','1'],
+ ['Warum können wenige FCKW-Moleküle so viel Ozon zerstören?',['Ein Chlor-Atom wird immer wieder frei','FCKW-Moleküle vermehren sich','Ozon zerfällt ohne Sonne von selbst'],0,'Das Chlor wird nicht verbraucht. Es ist ein Katalysator und greift nacheinander viele Ozon-Moleküle an.','1'],
+ ['Was wurde 1987 im Montreal-Protokoll beschlossen?',['Ozon wird in die Luft gepumpt','FCKW werden schrittweise verboten','Flugzeuge dürfen nicht mehr so hoch fliegen'],1,'Zuerst wurde die Produktion verringert, später fast ganz verboten. Seitdem erholt sich die Ozonschicht langsam.','1'],
+ ['Warum kann UV-A-Licht (350 nm) kein O2-Molekül spalten?',['Ein Photon trägt zu wenig Energie für die Doppelbindung','UV-A erreicht die Stratosphäre nicht','O2 hat keine Elektronen, die Licht aufnehmen'],0,'Bei 350 nm trägt ein Mol Photonen rund 342 kJ. Für die O=O-Bindung sind 498 kJ/mol nötig, also λ < 242 nm.','23'],
+ ['Wozu braucht die Ozonbildung einen Stoßpartner M?',['M liefert das dritte Sauerstoff-Atom','M nimmt die frei werdende Energie auf','M absorbiert das UV-Licht'],1,'Ohne M würde die Energie im neuen Ozon-Molekül bleiben und es gleich wieder zerfallen lassen.','23'],
+ ['Welche Bindung bricht in CF2Cl2 durch UV-C zuerst?',['C–F','F–Cl','C–Cl'],2,'C–Cl ist mit etwa 340 kJ/mol deutlich schwächer als C–F (etwa 490 kJ/mol). Eine F–Cl-Bindung gibt es im Molekül nicht.','23'],
+ ['Ein Photon mit 300 nm hat genug Energie für die C–Cl-Bindung. Warum spaltet es CF2Cl2 trotzdem nicht?',['CF2Cl2 absorbiert Licht dieser Wellenlänge praktisch nicht','Die C–F-Bindung muss immer zuerst brechen','Photonen können nur Sauerstoff spalten'],0,'Ausreichende Energie genügt nicht. Das Molekül muss das Photon auch aufnehmen, und das tut CF2Cl2 erst im UV-C.','23'],
+ ['Ergänze: Cl• + O3 → ? + O2',['ClO•','ClO2','Cl2O'],0,'Links stehen ein Cl und drei O. Rechts sind zwei O schon in O2 enthalten, also bleibt ClO•.','23'],
+ ['Warum ist Chlor beim Ozonabbau ein Katalysator?',['Es liefert die Energie für die Reaktion','Es wird im zweiten Schritt unverändert zurückgebildet','Es reagiert nur einmal, aber sehr schnell'],1,'Cl• wird in Schritt 1 gebunden und in Schritt 2 wieder frei. In der Gesamtgleichung O3 + O → 2 O2 kommt es nicht vor.','23'],
+ ['Wodurch entsteht das Ozonloch gerade im antarktischen Frühling?',['Dort werden die meisten FCKW freigesetzt','Im Frühling ist die Antarktis am wärmsten','Auf Eiswolken bildet sich im Winter Cl2, das die Frühlingssonne spaltet'],2,'Die Eiswolken aktivieren im Winter das geparkte Chlor. Das erste Licht löst dann den schnellen Abbau aus.','23'],
+ ['Wie viele freie Elektronenpaare hat ein Ozon-Molekül in einer Grenzformel?',['6','4','9'],0,'18 Außenelektronen sind 9 Paare. 3 Paare stecken in den Bindungen, 6 bleiben frei: 2 + 1 + 3.','3'],
+ ['Warum dauert die Erholung trotz Verbot bis nach 2040?',['Ozon entsteht nur alle paar Jahre','FCKW bleiben 50 bis 100 Jahre in der Atmosphäre','Das Verbot gilt nur in Europa'],1,'Die vor Jahrzehnten freigesetzten FCKW geben weiterhin Chlor ab und werden nur langsam weniger.','123'],
+ ['Ein Kühlmittel hat ODP 0 und GWP 1 470. Was bedeutet das?',['Es schadet weder Ozon noch Klima','Es schadet dem Ozon, aber nicht dem Klima','Es schadet dem Klima, aber nicht dem Ozon'],2,'R-134a enthält kein Chlor und lässt das Ozon in Ruhe. Als Treibhausgas wirkt 1 kg davon aber wie 1 470 kg CO2.','3']];
 let ans={};
-function quiz(){const n=Object.keys(ans).length,g=Q.filter((q,i)=>ans[i]===q[2]).length;$('score').textContent=n?`${g} von ${n} richtig${n==Q.length?(g==n?'. Alles richtig, stark!':'. Schau dir die Erklärungen zu den Fehlern an und versuche es noch einmal.'):', noch '+(Q.length-n)+' offen'}`:`${Q.length} Fragen. Nach jeder Antwort siehst du die Erklärung.`;
- $('qs').innerHTML=Q.map((q,i)=>`<div class="q"><h3>${fx(q[0])}</h3><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}" ${i in ans?'disabled':''} class="${i in ans?j==q[2]?'r':j==ans[i]?'f':'':''}">${fx(o)}${i in ans&&j==q[2]?' <strong>(richtig)</strong>':i in ans&&j==ans[i]?' <strong>(deine Antwort)</strong>':''}</button>`).join('')}</div>${i in ans?`<p>${fx(q[3])}</p>`:''}</div>`).join('')}
+function quiz(){const on=Q.map((q,i)=>i).filter(i=>Q[i][4].includes(lvl)),N=on.length,n=on.filter(i=>i in ans).length,g=on.filter(i=>ans[i]===Q[i][2]).length;$('score').textContent=n?`${g} von ${n} richtig${n==N?(g==n?'. Alles richtig, stark!':'. Schau dir die Erklärungen zu den Fehlern an und versuche es noch einmal.'):', noch '+(N-n)+' offen'}`:`${N} Fragen. Nach jeder Antwort siehst du die Erklärung.`;
+ $('qs').innerHTML=on.map(i=>[Q[i],i]).map(([q,i])=>`<div class="q"><h3>${fx(q[0])}</h3><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-o="${j}" ${i in ans?'disabled':''} class="${i in ans?j==q[2]?'r':j==ans[i]?'f':'':''}">${fx(o)}${i in ans&&j==q[2]?' <strong>(richtig)</strong>':i in ans&&j==ans[i]?' <strong>(deine Antwort)</strong>':''}</button>`).join('')}</div>${i in ans?`<p>${fx(q[3])}</p>`:''}</div>`).join('')}
 $('qs').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){ans[b.dataset.q]=+b.dataset.o;quiz()}};$('qReset').onclick=()=>{ans={};quiz()};
 
 /* ---------- Start ---------- */
-start(2);chapter(0);wave();meso();mols();time();quiz();
+$('legend').innerHTML=[['O2','Sauerstoff O2'],['O3','Ozon O3'],['CFC','FCKW'],['Cl','Chlor Cl'],['ClO','Chlormonoxid ClO'],['O','Sauerstoff-Atom O']].map(([k,t])=>`<div><svg viewBox="-78 -65 156 130" aria-hidden="true">${M[k].a.map(a=>`<circle cx="${a[1]*.8}" cy="${a[2]*.8}" r="${{Cl:28,H:14}[a[0]]||23}" fill="${COL[a[0]][0]}" stroke="${k=='O3'?'#fff':'#0a2060'}" stroke-width="${k=='O3'?5:2}"/>`).join('')}</svg><span>${fx(t)}</span></div>`).join('');
+function setLevel(n,first){const old=lvl;lvl=n;document.documentElement.setAttribute('data-level',n);[...$('levels').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==n));$('levelT').textContent=LT[n-1];
+ if(!first)try{history.replaceState(null,'','?stufe='+LN[n-1]+location.hash)}catch(e){}
+ if(n<2){$('speed').value=1;setSpan(60)}
+ // Neu starten nur, wenn sich das Teilchenfeld ändert oder der Versuch in dieser Stufe fehlt
+ const ok=(EXP[cur].min||1)<=n;if(first)start(n<2?0:2);else if(!ok||n<2!=old<2)start(ok?cur:2);else{const t=S,s=sel,h=hist,l=lastH,su=$('sun').value;start(cur);S=t;sel=s;hist=h;lastH=l;$('sun').value=su;$('ice').setAttribute('aria-pressed',S.ice);size();sync();ui();inspect()}
+ chapter((CH[ch].min||1)<=n?ch:0);wave();meso();mols();time();quiz()}
+$('levels').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.l!=lvl)setLevel(+b.dataset.l)};
+setLevel(lvl,true);
 let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;size();drawHist();drawRx();time();drawn=new WeakSet()}});
 const seen=new Set(),io=new IntersectionObserver(es=>{for(const e of es)seen[e.isIntersecting?'add':'delete'](e.target);vis=seen.size>0});io.observe($('sim'));io.observe($('live'));
 requestAnimationFrame(t=>{last=t;frame(t);$('nojs').remove()});
